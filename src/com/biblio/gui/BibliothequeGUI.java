@@ -1,5 +1,6 @@
 package com.biblio.gui;
 
+import com.biblio.auth.AuthentificationManager;
 import com.biblio.gestion.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -27,6 +28,7 @@ public class BibliothequeGUI extends JFrame {
     CardLayout cardLayout;
     JPanel contentPanel;
     private JPanel sidebar;
+    private final AuthentificationManager authManager;
 
     public BibliothequeGUI() {
         gestionEtudiant = new GestionEtudiant();
@@ -45,6 +47,21 @@ public class BibliothequeGUI extends JFrame {
         appliquerStylesGlobaux();
         
         initUI();
+        
+        // ... initialisation existante ...
+    
+    // Ajouter l'authentification
+    this.authManager = new AuthentificationManager();
+    
+    // Afficher la boîte de dialogue de connexion
+    LoginDialog loginDialog = new LoginDialog(this, authManager);
+    loginDialog.setVisible(true);
+    
+    if (!loginDialog.estConnecte()) {
+        System.exit(0);
+    }
+    
+    // ... reste de l'initialisation ...
     }
 
     private void appliquerStylesGlobaux() {
@@ -60,10 +77,23 @@ public class BibliothequeGUI extends JFrame {
         UIManager.put("TableHeader.foreground", COULEUR_TEXTE_SUR_FONCE);
     }
 
+    
+    // Ajouter la gestion des rôles pour masquer certaines fonctionnalités
+public boolean aRoleAdministrateur() {
+    return authManager.aRole(AuthentificationManager.Role.ADMIN);
+}
+public boolean aRoleBibliothecaire() {
+    return authManager.aRole(AuthentificationManager.Role.BIBLIOTHECAIRE);
+}
+
     private void initUI() {
         JPanel mainPanel = new JPanel(new BorderLayout());
         mainPanel.setBackground(COULEUR_FOND);
 
+        
+        // Ajouter la barre de menu
+         setJMenuBar(MenuManager.creerMenuBar(this));
+         
         // Sidebar améliorée
         sidebar = createSidebar();
         mainPanel.add(sidebar, BorderLayout.WEST);
