@@ -1,3 +1,4 @@
+
 package com.biblio.main;
 
 import java.io.IOException;
@@ -18,7 +19,7 @@ import java.util.stream.Collectors;
 public class Main extends JPanel{
     
       
-     public static void run() {
+     public void run() {
          
          
          
