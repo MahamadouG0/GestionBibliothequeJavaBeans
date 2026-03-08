@@ -10,8 +10,12 @@ import com.biblio.gestion.GestionLivre;
 import com.biblio.gestion.GestionPenalite;
 import com.biblio.gestion.GestionRecommendation;
 import com.biblio.gestion.GestionStatistique;
+import com.biblio.gui.BibliothequeGUI;
 import java.io.IOException;
 import java.util.Scanner;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.SwingUtilities;
 
 /**
  *
@@ -27,6 +31,25 @@ public class BibliothequeJavaBeans {
 //    }
     
      public static void main(String[] args) {
+         
+         
+         
+         
+                 SwingUtilities.invokeLater(() -> {
+            try {
+                // Configuration supplémentaire pour un look plus moderne
+                JFrame.setDefaultLookAndFeelDecorated(true);
+                JDialog.setDefaultLookAndFeelDecorated(true);
+                
+                new BibliothequeGUI().setVisible(true);
+//                BibliothequeGUI bgui = new BibliothequeGUI();
+//                bgui.setVisible(true);
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
+                 
+         
         try {
             // Initialisation des gestionnaires
             GestionEtudiant gestionEtudiant = new GestionEtudiant();
