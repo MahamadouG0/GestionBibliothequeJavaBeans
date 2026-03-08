@@ -766,4 +766,552 @@ public class DashboardPanel extends JPanel {
         JOptionPane.showMessageDialog(this, scrollPane, 
             "Rapport de la bibliothèque", JOptionPane.INFORMATION_MESSAGE);
     }
+    
+    // Ajoutez ces méthodes à la suite de la classe DashboardPanel
+
+/**
+ * Panneau de tendances et prévisions
+ */
+private JPanel createTrendsPanel() {
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBackground(Color.WHITE);
+    panel.setBorder(BorderFactory.createCompoundBorder(
+        new LineBorder(new Color(230, 230, 230), 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    JLabel title = new JLabel("📈 Tendances et prévisions");
+    title.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    title.setForeground(COULEUR_TEXTE_SOMBRE);
+    panel.add(title, BorderLayout.NORTH);
+
+    // Calculer les tendances
+    List<EmpruntBean> emprunts = parent.getGestionEmprunt().getListe();
+    
+    // Emprunts par jour de la semaine (simulé)
+    int[] empruntsParJour = new int[7];
+    for (EmpruntBean e : emprunts) {
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        cal.setTime(e.getDateEmprunt());
+        int jour = cal.get(java.util.Calendar.DAY_OF_WEEK) - 1;
+        if (jour >= 0 && jour < 7) {
+            empruntsParJour[jour]++;
+        }
+    }
+
+    // Prévision pour la semaine prochaine
+    double moyenne = 0;
+    int totalEmprunts = 0;
+    for (int val : empruntsParJour) {
+        totalEmprunts += val;
+    }
+    if (totalEmprunts > 0) {
+        moyenne = (double) totalEmprunts / 7;
+    }
+    int prevision = (int) Math.round(moyenne * 1.1); // +10% de croissance estimée
+
+    JPanel trendsContent = new JPanel(new GridLayout(3, 1, 5, 5));
+    trendsContent.setBackground(Color.WHITE);
+    trendsContent.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+
+    // Tendance à la hausse/baissse
+    boolean enHausse = prevision > moyenne;
+    trendsContent.add(createTrendItem(
+        "📊 Moyenne journalière",
+        String.format("%.1f emprunts", moyenne),
+        enHausse ? COULEUR_SUCCES : COULEUR_DANGER
+    ));
+
+    trendsContent.add(createTrendItem(
+        "🔮 Prévision semaine prochaine",
+        prevision + " emprunts",
+        COULEUR_PRINCIPALE
+    ));
+
+    // Taux de croissance
+    double croissance = moyenne > 0 ? ((prevision - moyenne) / moyenne * 100) : 0;
+    trendsContent.add(createTrendItem(
+        "📈 Croissance estimée",
+        String.format("%+.1f%%", croissance),
+        croissance >= 0 ? COULEUR_SUCCES : COULEUR_DANGER
+    ));
+
+    panel.add(trendsContent, BorderLayout.CENTER);
+
+    // Petit graphique en ligne
+    JPanel miniChart = new JPanel() {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int width = getWidth();
+            int height = getHeight();
+            int points = empruntsParJour.length;
+            
+            if (width <= 20 || height <= 20) return;
+
+            int[] xPoints = new int[points];
+            int[] yPoints = new int[points];
+            
+            int max = 1;
+            for (int val : empruntsParJour) {
+                if (val > max) max = val;
+            }
+
+            for (int i = 0; i < points; i++) {
+                xPoints[i] = 20 + i * (width - 40) / (points - 1);
+                yPoints[i] = height - 20 - (int)((double)empruntsParJour[i] / max * (height - 40));
+            }
+
+            // Dessiner la ligne
+            g2.setColor(COULEUR_PRINCIPALE);
+            g2.setStroke(new BasicStroke(2));
+            g2.drawPolyline(xPoints, yPoints, points);
+
+            // Dessiner les points
+            g2.setColor(Color.WHITE);
+            for (int i = 0; i < points; i++) {
+                g2.fillOval(xPoints[i] - 3, yPoints[i] - 3, 6, 6);
+                g2.setColor(COULEUR_PRINCIPALE);
+                g2.drawOval(xPoints[i] - 3, yPoints[i] - 3, 6, 6);
+                g2.setColor(Color.WHITE);
+            }
+        }
+    };
+    miniChart.setPreferredSize(new Dimension(250, 80));
+    miniChart.setBackground(Color.WHITE);
+    panel.add(miniChart, BorderLayout.SOUTH);
+
+    return panel;
+}
+
+private JPanel createTrendItem(String titre, String valeur, Color couleur) {
+    JPanel item = new JPanel(new BorderLayout());
+    item.setBackground(Color.WHITE);
+    
+    JLabel titreLabel = new JLabel(titre);
+    titreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+    titreLabel.setForeground(Color.GRAY);
+    item.add(titreLabel, BorderLayout.WEST);
+    
+    JLabel valeurLabel = new JLabel(valeur);
+    valeurLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+    valeurLabel.setForeground(couleur);
+    item.add(valeurLabel, BorderLayout.EAST);
+    
+    return item;
+}
+
+/**
+ * Panneau des livres les plus populaires
+ */
+private JPanel createPopularBooksPanel() {
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBackground(Color.WHITE);
+    panel.setBorder(BorderFactory.createCompoundBorder(
+        new LineBorder(new Color(230, 230, 230), 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    JLabel title = new JLabel("🏆 Livres les plus populaires");
+    title.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    title.setForeground(COULEUR_TEXTE_SOMBRE);
+    panel.add(title, BorderLayout.NORTH);
+
+    JPanel bookList = new JPanel();
+    bookList.setLayout(new BoxLayout(bookList, BoxLayout.Y_AXIS));
+    bookList.setBackground(Color.WHITE);
+
+    // Compter les emprunts par livre
+    java.util.Map<Integer, Long> empruntsParLivre = parent.getGestionEmprunt().getListe().stream()
+        .collect(Collectors.groupingBy(EmpruntBean::getIdLivre, Collectors.counting()));
+
+    // Trier et prendre les 5 premiers
+    List<java.util.Map.Entry<Integer, Long>> topLivres = empruntsParLivre.entrySet().stream()
+        .sorted((e1, e2) -> e2.getValue().compareTo(e1.getValue()))
+        .limit(5)
+        .collect(Collectors.toList());
+
+    if (topLivres.isEmpty()) {
+        JLabel emptyLabel = new JLabel("Aucune donnée disponible");
+        emptyLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        emptyLabel.setForeground(Color.GRAY);
+        emptyLabel.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        bookList.add(emptyLabel);
+    } else {
+        for (java.util.Map.Entry<Integer, Long> entry : topLivres) {
+            LivreBean livre = parent.getGestionLivre().trouverParId(entry.getKey());
+            if (livre != null) {
+                bookList.add(createBookRankItem(
+                    livre.getTitre(),
+                    entry.getValue().intValue(),
+                    livre.isDisponible() ? COULEUR_SUCCES : COULEUR_ATTENTION
+                ));
+            }
+        }
+    }
+
+    panel.add(new JScrollPane(bookList), BorderLayout.CENTER);
+    return panel;
+}
+
+private JPanel createBookRankItem(String titre, int nbEmprunts, Color couleur) {
+    JPanel item = new JPanel(new BorderLayout(10, 0));
+    item.setBackground(Color.WHITE);
+    item.setBorder(BorderFactory.createEmptyBorder(8, 5, 8, 5));
+
+    JLabel iconLabel = new JLabel("📖");
+    iconLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+    item.add(iconLabel, BorderLayout.WEST);
+
+    JPanel textPanel = new JPanel(new GridLayout(2, 1));
+    textPanel.setBackground(Color.WHITE);
+    
+    JLabel titreLabel = new JLabel(titre);
+    titreLabel.setFont(new Font("Segoe UI", Font.BOLD, 11));
+    textPanel.add(titreLabel);
+    
+    JLabel statsLabel = new JLabel(nbEmprunts + " emprunts");
+    statsLabel.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+    statsLabel.setForeground(Color.GRAY);
+    textPanel.add(statsLabel);
+    
+    item.add(textPanel, BorderLayout.CENTER);
+
+//    JLabel dispoLabel = new JLabel(livre.isDisponible() ? "✓" : "✗");
+//    dispoLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+//    dispoLabel.setForeground(livre.isDisponible() ? COULEUR_SUCCES : COULEUR_ATTENTION);
+//    item.add(dispoLabel, BorderLayout.EAST);
+
+    return item;
+}
+
+/**
+ * Panneau des statistiques avancées
+ */
+private JPanel createAdvancedStats() {
+    JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
+    panel.setBackground(Color.WHITE);
+    panel.setBorder(BorderFactory.createCompoundBorder(
+        new LineBorder(new Color(230, 230, 230), 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    // Calcul des statistiques
+    List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
+    List<LivreBean> livres = parent.getGestionLivre().getListe();
+    List<EmpruntBean> emprunts = parent.getGestionEmprunt().getListe();
+    GestionPenalite.PenaliteStats penaliteStats = parent.getGestionPenalite().getStatistiques();
+
+    // Taux d'occupation
+    double tauxOccupation = livres.isEmpty() ? 0 : 
+        (double) (livres.size() - livres.stream().filter(LivreBean::isDisponible).count()) / livres.size() * 100;
+
+    // Moyenne d'emprunts par étudiant
+    double moyenneEmprunts = etudiants.isEmpty() ? 0 : 
+        (double) emprunts.stream().filter(e -> e.getDateRetourEffectif() != null).count() / etudiants.size();
+
+    // Durée moyenne d'emprunt
+    double dureeMoyenne = emprunts.stream()
+        .filter(e -> e.getDateRetourEffectif() != null)
+        .mapToLong(e -> e.getDateRetourEffectif().getTime() - e.getDateEmprunt().getTime())
+        .average()
+        .orElse(0) / (1000 * 60 * 60 * 24);
+
+    // Taux de retour à l'heure
+    long totalRetours = emprunts.stream().filter(e -> e.getDateRetourEffectif() != null).count();
+    long retards = emprunts.stream()
+        .filter(e -> e.getDateRetourEffectif() != null && e.isEstEnRetard())
+        .count();
+    double tauxPonctualite = totalRetours == 0 ? 100 : 
+        (double) (totalRetours - retards) / totalRetours * 100;
+
+    panel.add(createStatItem("📊 Taux d'occupation", 
+        String.format("%.1f%%", tauxOccupation), COULEUR_PRINCIPALE));
+    panel.add(createStatItem("📚 Moyenne/étudiant", 
+        String.format("%.1f", moyenneEmprunts), COULEUR_VIOLET));
+    panel.add(createStatItem("⏱️ Durée moyenne", 
+        String.format("%.1f jours", dureeMoyenne), COULEUR_ORANGE));
+    panel.add(createStatItem("✅ Ponctualité", 
+        String.format("%.1f%%", tauxPonctualite), COULEUR_SUCCES));
+
+    return panel;
+}
+
+private JPanel createStatItem(String titre, String valeur, Color couleur) {
+    JPanel item = new JPanel(new BorderLayout());
+    item.setBackground(Color.WHITE);
+    item.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
+    
+    JLabel titreLabel = new JLabel(titre);
+    titreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+    titreLabel.setForeground(Color.GRAY);
+    item.add(titreLabel, BorderLayout.NORTH);
+    
+    JLabel valeurLabel = new JLabel(valeur);
+    valeurLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    valeurLabel.setForeground(couleur);
+    item.add(valeurLabel, BorderLayout.CENTER);
+    
+    return item;
+}
+
+/**
+ * Panneau des performances par mois
+ */
+private JPanel createMonthlyPerformance() {
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBackground(Color.WHITE);
+    panel.setBorder(BorderFactory.createCompoundBorder(
+        new LineBorder(new Color(230, 230, 230), 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
+
+    JLabel title = new JLabel("📅 Performance mensuelle");
+    title.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    title.setForeground(COULEUR_TEXTE_SOMBRE);
+    panel.add(title, BorderLayout.NORTH);
+
+    // Données des 6 derniers mois
+    String[] mois = {"Jan", "Fév", "Mar", "Avr", "Mai", "Juin"};
+    int[] empruntsMois = new int[6];
+    int[] retardsMois = new int[6];
+
+    java.util.Calendar cal = java.util.Calendar.getInstance();
+    int moisActuel = cal.get(java.util.Calendar.MONTH);
+
+    for (EmpruntBean e : parent.getGestionEmprunt().getListe()) {
+        cal.setTime(e.getDateEmprunt());
+        int moisEmprunt = cal.get(java.util.Calendar.MONTH);
+        int index = (moisEmprunt + 12 - moisActuel) % 12;
+        if (index >= 0 && index < 6) {
+            empruntsMois[5 - index]++;
+            if (e.isEstEnRetard()) {
+                retardsMois[5 - index]++;
+            }
+        }
+    }
+
+    JPanel chartPanel = new JPanel() {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+            int width = getWidth();
+            int height = getHeight() - 30;
+            int barWidth = (width - 60) / 12;
+
+            // Trouver le maximum pour l'échelle
+            int max = 1;
+            for (int val : empruntsMois) {
+                if (val > max) max = val;
+            }
+
+            // Dessiner les barres
+            for (int i = 0; i < 6; i++) {
+                int x = 30 + i * (barWidth * 2);
+                
+                // Emprunts
+                int barHeight = (int) ((double) empruntsMois[i] / max * (height - 30));
+                g2.setColor(COULEUR_PRINCIPALE);
+                g2.fillRect(x, height - barHeight, barWidth - 2, barHeight);
+                
+                // Retards
+                barHeight = (int) ((double) retardsMois[i] / max * (height - 30));
+                g2.setColor(COULEUR_DANGER);
+                g2.fillRect(x + barWidth, height - barHeight, barWidth - 2, barHeight);
+                
+                // Libellé du mois
+                g2.setColor(Color.BLACK);
+                g2.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+                g2.drawString(mois[i], x + 5, height + 15);
+            }
+
+            // Légende
+            g2.setColor(COULEUR_PRINCIPALE);
+            g2.fillRect(30, height + 25, 12, 12);
+            g2.setColor(Color.BLACK);
+            g2.drawString("Emprunts", 50, height + 35);
+            
+            g2.setColor(COULEUR_DANGER);
+            g2.fillRect(120, height + 25, 12, 12);
+            g2.setColor(Color.BLACK);
+            g2.drawString("Retards", 140, height + 35);
+        }
+    };
+    chartPanel.setPreferredSize(new Dimension(350, 200));
+    chartPanel.setBackground(Color.WHITE);
+    panel.add(chartPanel, BorderLayout.CENTER);
+
+    return panel;
+}
+
+/**
+ * Ajoutez ceci dans la méthode initUI() après la création du panneau du bas
+ */
+
+// Remplacer la section du bas par une disposition plus riche
+private void initUIV2() {
+    // ... code existant jusqu'au panneau central ...
+
+    // Nouveau panneau du bas avec plusieurs onglets ou sections
+    JTabbedPane tabbedPane = new JTabbedPane();
+    tabbedPane.setBackground(Color.WHITE);
+    tabbedPane.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+
+    tabbedPane.addTab("📊 Distribution", createChartPanel());
+    tabbedPane.addTab("📈 Tendances", createTrendsPanel());
+    tabbedPane.addTab("🏆 Top livres", createPopularBooksPanel());
+    tabbedPane.addTab("📅 Performance", createMonthlyPerformance());
+    tabbedPane.addTab("⚙️ Statistiques", createAdvancedStats());
+    tabbedPane.addTab("⚡ Actions", createQuickActionsPanel());
+
+    add(tabbedPane, BorderLayout.SOUTH);
+}
+
+/**
+ * Export des données du tableau de bord
+ */
+public void exporterDashboard(String chemin) {
+    try (java.io.PrintWriter writer = new java.io.PrintWriter(new java.io.FileWriter(chemin))) {
+        writer.println("RAPPORT DU TABLEAU DE BORD");
+        writer.println("=".repeat(50));
+        writer.println("Généré le: " + dateFormat.format(new Date()) + " " + timeFormat.format(new Date()));
+        writer.println();
+        
+        // Statistiques générales
+        writer.println("STATISTIQUES GÉNÉRALES");
+        writer.println("-".repeat(30));
+        writer.println("Étudiants: " + parent.getGestionEtudiant().getListe().size());
+        writer.println("Livres: " + parent.getGestionLivre().getListe().size());
+        
+        long empruntsEnCours = parent.getGestionEmprunt().getListe().stream()
+            .filter(e -> e.getDateRetourEffectif() == null).count();
+        writer.println("Emprunts en cours: " + empruntsEnCours);
+        
+        long retards = parent.getGestionEmprunt().getEmpruntsEnRetard().size();
+        writer.println("Emprunts en retard: " + retards);
+        
+        GestionPenalite.PenaliteStats stats = parent.getGestionPenalite().getStatistiques();
+        writer.println("Pénalités actives: " + stats.actives);
+        writer.println("Total amendes: " + stats.totalAmendes + " FCFA");
+        writer.println("Montant reçu: " + stats.montantRecu + " FCFA");
+        writer.println();
+        
+        // Alertes
+        writer.println("ALERTES ACTUELLES");
+        writer.println("-".repeat(30));
+        List<EmpruntBean> retardsList = parent.getGestionEmprunt().getEmpruntsEnRetard();
+        for (EmpruntBean e : retardsList) {
+            EtudiantBean etu = parent.getGestionEtudiant().trouverParId(e.getIdEtudiant());
+            LivreBean livre = parent.getGestionLivre().trouverParId(e.getIdLivre());
+            if (etu != null && livre != null) {
+                writer.println("• " + etu.getPrenom() + " " + etu.getNom() + 
+                    " - " + livre.getTitre() + " (" + e.getJoursRetard() + "j)");
+            }
+        }
+        
+        writer.flush();
+        
+        JOptionPane.showMessageDialog(this, 
+            "Rapport exporté avec succès vers:\n" + chemin,
+            "Export réussi", JOptionPane.INFORMATION_MESSAGE);
+        
+    } catch (Exception e) {
+        JOptionPane.showMessageDialog(this, 
+            "Erreur lors de l'export: " + e.getMessage(),
+            "Erreur", JOptionPane.ERROR_MESSAGE);
+    }
+}
+
+/**
+ * Rafraîchissement complet avec animation
+ */
+public void rafraichirComplet() {
+    // Animation de fondu
+    Timer fadeTimer = new Timer(50, null);
+    final float[] opacity = {1.0f};
+    
+    fadeTimer.addActionListener(new ActionListener() {
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            opacity[0] -= 0.1f;
+            setBackground(new Color(COULEUR_FOND.getRed(), 
+                COULEUR_FOND.getGreen(), 
+                COULEUR_FOND.getBlue(), 
+                (int) (opacity[0] * 255)));
+            
+            if (opacity[0] <= 0) {
+                fadeTimer.stop();
+                
+                // Rafraîchir les données
+                rafraichirDonnees();
+                
+                // Animation de réapparition
+                Timer appearTimer = new Timer(50, null);
+                appearTimer.addActionListener(new ActionListener() {
+                    @Override
+                    public void actionPerformed(ActionEvent e2) {
+                        opacity[0] += 0.1f;
+                        setBackground(new Color(COULEUR_FOND.getRed(), 
+                            COULEUR_FOND.getGreen(), 
+                            COULEUR_FOND.getBlue(), 
+                            (int) (opacity[0] * 255)));
+                        
+                        if (opacity[0] >= 1.0) {
+                            appearTimer.stop();
+                            setBackground(COULEUR_FOND);
+                        }
+                        repaint();
+                    }
+                });
+                appearTimer.start();
+            }
+            repaint();
+        }
+    });
+    
+    fadeTimer.start();
+}
+
+/**
+ * Afficher une notification toast
+ */
+public void showToast(String message, Color couleur) {
+    JWindow toast = new JWindow();
+    toast.setLayout(new BorderLayout());
+    toast.setBackground(new Color(0, 0, 0, 0));
+
+    JPanel content = new JPanel() {
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setColor(new Color(0, 0, 0, 180));
+            g2.fillRoundRect(0, 0, getWidth(), getHeight(), 30, 30);
+        }
+    };
+    content.setOpaque(false);
+    content.setBorder(BorderFactory.createEmptyBorder(15, 25, 15, 25));
+
+    JLabel msgLabel = new JLabel(message);
+    msgLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    msgLabel.setForeground(Color.WHITE);
+    content.add(msgLabel, BorderLayout.CENTER);
+
+    toast.add(content);
+    toast.setSize(toast.getPreferredSize());
+    toast.setLocationRelativeTo(this);
+    toast.setVisible(true);
+
+    // Disparition après 2 secondes
+    Timer timer = new Timer(2000, e -> toast.dispose());
+    timer.setRepeats(false);
+    timer.start();
+}
 }
