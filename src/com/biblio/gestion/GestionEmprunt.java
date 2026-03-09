@@ -43,7 +43,6 @@ public class GestionEmprunt {
             return false;
         }
         
-// Dans la méthode emprunter(), remplacez le bloc à partir de la ligne 49 :
 
 if (gestionPenalite.estPenalise(idEtudiant)) {
     List<PenaliteBean> penalites = gestionPenalite.getPenalitesActives(idEtudiant);

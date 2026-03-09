@@ -34,7 +34,7 @@ public class GestionPenalite {
         
         if (joursRetard <= 0) return null;
         
-        PenaliteBean penalite = null;
+        PenaliteBean penalite;
         String raison;
         
         if (joursRetard <= 3) {
@@ -54,9 +54,7 @@ public class GestionPenalite {
             penalite.setMontant(joursRetard * MONTANT_AMENDE_PAR_JOUR);
         }
         
-        if (penalite != null) {
-            penalites.add(penalite);
-        }
+        penalites.add(penalite);
         return penalite;
     }
 
