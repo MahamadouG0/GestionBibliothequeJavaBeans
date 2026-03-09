@@ -672,9 +672,7 @@ private JPanel createStatItem(String titre, String valeur, Color couleur) {
     return item;
 }
     
-    
-    
-//    private JPanel createMonthlyPerformance() {
+//    private JPanel createQuickActionsPanel() {
 //        JPanel panel = new JPanel(new BorderLayout());
 //        panel.setBackground(Color.WHITE);
 //        panel.setBorder(BorderFactory.createCompoundBorder(
@@ -682,194 +680,310 @@ private JPanel createStatItem(String titre, String valeur, Color couleur) {
 //            BorderFactory.createEmptyBorder(15, 15, 15, 15)
 //        ));
 //
-//        JLabel title = new JLabel("📅 Performance mensuelle");
+//        JLabel title = new JLabel("⚡ Actions rapides");
 //        title.setFont(new Font("Segoe UI", Font.BOLD, 14));
 //        title.setForeground(COULEUR_TEXTE_SOMBRE);
 //        panel.add(title, BorderLayout.NORTH);
 //
-//        String[] mois = {"Jan", "Fév", "Mar", "Avr", "Mai", "Juin"};
-//        int[] empruntsMois = new int[6];
-//        int[] retardsMois = new int[6];
+//        JPanel buttonGrid = new JPanel(new GridLayout(4, 2, 10, 10));
+//        buttonGrid.setOpaque(false);
+//        buttonGrid.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
 //
-//        java.util.Calendar cal = java.util.Calendar.getInstance();
-//        int moisActuel = cal.get(java.util.Calendar.MONTH);
+//        JButton btnAjoutEtudiant = createQuickActionButton("➕ Ajouter étudiant", COULEUR_PRINCIPALE);
+//        btnAjoutEtudiant.addActionListener(e -> afficherDialogueAjoutEtudiant());
 //
-//        for (EmpruntBean e : parent.getGestionEmprunt().getListe()) {
-//            cal.setTime(e.getDateEmprunt());
-//            int moisEmprunt = cal.get(java.util.Calendar.MONTH);
-//            int index = (moisEmprunt + 12 - moisActuel) % 12;
-//            if (index >= 0 && index < 6) {
-//                empruntsMois[5 - index]++;
-//                if (e.isEstEnRetard()) {
-//                    retardsMois[5 - index]++;
-//                }
-//            }
-//        }
-
-//        JPanel chartPanel = new JPanel() {
-//            @Override
-//            protected void paintComponent(Graphics g) {
-//                super.paintComponent(g);
-//                Graphics2D g2 = (Graphics2D) g;
-//                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+//        JButton btnAjoutLivre = createQuickActionButton("📕 Ajouter livre", COULEUR_VIOLET);
+//        btnAjoutLivre.addActionListener(e -> afficherDialogueAjoutLivre());
 //
-//                int width = getWidth();
-//                int height = getHeight() - 30;
-//                int barWidth = (width - 60) / 12;
+//        JButton btnNouvelEmprunt = createQuickActionButton("📋 Nouvel emprunt", COULEUR_SUCCES);
+//        btnNouvelEmprunt.addActionListener(e -> afficherDialogueNouvelEmprunt());
 //
-//                int max = 1;
-//                for (int val : empruntsMois) {
-//                    if (val > max) max = val;
-//                }
+//        JButton btnAjoutPenalite = createQuickActionButton("⛔ Ajouter pénalité", COULEUR_ATTENTION);
+//        btnAjoutPenalite.addActionListener(e -> afficherDialogueAjoutPenalite());
 //
-//                for (int i = 0; i < 6; i++) {
-//                    int x = 30 + i * (barWidth * 2);
-//                    
-//                    int barHeight = (int) ((double) empruntsMois[i] / max * (height - 30));
-//                    g2.setColor(COULEUR_PRINCIPALE);
-//                    g2.fillRect(x, height - barHeight, barWidth - 2, barHeight);
-//                    
-//                    barHeight = (int) ((double) retardsMois[i] / max * (height - 30));
-//                    g2.setColor(COULEUR_DANGER);
-//                    g2.fillRect(x + barWidth, height - barHeight, barWidth - 2, barHeight);
-//                    
-//                    g2.setColor(Color.BLACK);
-//                    g2.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-//                    g2.drawString(mois[i], x + 5, height + 15);
-//                }
+//        JButton btnListeEtudiants = createQuickActionButton("👥 Voir étudiants", COULEUR_ORANGE);
+//        btnListeEtudiants.addActionListener(e -> afficherListeEtudiants());
 //
-//                g2.setColor(COULEUR_PRINCIPALE);
-//                g2.fillRect(30, height + 25, 12, 12);
-//                g2.setColor(Color.BLACK);
-//                g2.drawString("Emprunts", 50, height + 35);
-//                
-//                g2.setColor(COULEUR_DANGER);
-//                g2.fillRect(120, height + 25, 12, 12);
-//                g2.setColor(Color.BLACK);
-//                g2.drawString("Retards", 140, height + 35);
-//            }
-//        };
-//        chartPanel.setPreferredSize(new Dimension(350, 200));
-//        chartPanel.setBackground(Color.WHITE);
-//        panel.add(chartPanel, BorderLayout.CENTER);
+//        JButton btnListeLivres = createQuickActionButton("📚 Voir livres", COULEUR_TURQUOISE);
+//        btnListeLivres.addActionListener(e -> afficherListeLivres());
 //
+//        JButton btnRapport = createQuickActionButton("📊 Rapport rapide", COULEUR_PRINCIPALE);
+//        btnRapport.addActionListener(e -> afficherRapport());
+//
+//        JButton btnRefresh = createQuickActionButton("🔄 Actualiser", COULEUR_SECONDAIRE);
+//        btnRefresh.addActionListener(e -> rafraichirComplet());
+//
+//        buttonGrid.add(btnAjoutEtudiant);
+//        buttonGrid.add(btnAjoutLivre);
+//        buttonGrid.add(btnNouvelEmprunt);
+//        buttonGrid.add(btnAjoutPenalite);
+//        buttonGrid.add(btnListeEtudiants);
+//        buttonGrid.add(btnListeLivres);
+//        buttonGrid.add(btnRapport);
+//        buttonGrid.add(btnRefresh);
+//
+//        panel.add(buttonGrid, BorderLayout.CENTER);
 //        return panel;
 //    }
+
+/**
+ * Crée le panneau des actions rapides avec des boutons mieux espacés
+ */
+//private JPanel createQuickActionsPanel() {
+//    JPanel panel = new JPanel(new BorderLayout());
+//    panel.setBackground(Color.WHITE);
+//    panel.setBorder(BorderFactory.createCompoundBorder(
+//        new LineBorder(new Color(220, 220, 220), 1),
+//        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+//    ));
 //
-//    private JPanel createAdvancedStats() {
-//        JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
-//        panel.setBackground(Color.WHITE);
-//        panel.setBorder(BorderFactory.createCompoundBorder(
-//            new LineBorder(new Color(230, 230, 230), 1),
-//            BorderFactory.createEmptyBorder(15, 15, 15, 15)
-//        ));
+//    JLabel title = new JLabel("⚡ Actions rapides");
+//    title.setFont(new Font("Segoe UI", Font.BOLD, 16));
+//    title.setForeground(COULEUR_TEXTE_SOMBRE);
+//    panel.add(title, BorderLayout.NORTH);
 //
-//        List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
-//        List<LivreBean> livres = parent.getGestionLivre().getListe();
-//        List<EmpruntBean> emprunts = parent.getGestionEmprunt().getListe();
+//    // Panneau avec GridBagLayout pour un meilleur contrôle
+//    JPanel buttonPanel = new JPanel(new GridBagLayout());
+//    buttonPanel.setBackground(Color.WHITE);
+//    buttonPanel.setBorder(BorderFactory.createEmptyBorder(10, 5, 5, 5));
+//    
+//    GridBagConstraints gbc = new GridBagConstraints();
+//    gbc.fill = GridBagConstraints.HORIZONTAL;
+//    gbc.insets = new Insets(8, 8, 8, 8); // Espacement entre les boutons
+//    gbc.weightx = 1.0;
+//    gbc.weighty = 1.0;
 //
-//        double tauxOccupation = livres.isEmpty() ? 0 : 
-//            (double) (livres.size() - livres.stream().filter(LivreBean::isDisponible).count()) / livres.size() * 100;
+//    // Première rangée (4 boutons)
+//    gbc.gridy = 0;
+//    
+//    gbc.gridx = 0;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "👤+", "Ajouter étudiant", COULEUR_PRINCIPALE, 
+//        "Nouvel étudiant", e -> afficherDialogueAjoutEtudiant()), gbc);
+//    
+//    gbc.gridx = 1;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "📕+", "Ajouter livre", COULEUR_VIOLET, 
+//        "Nouveau livre", e -> afficherDialogueAjoutLivre()), gbc);
+//    
+//    gbc.gridx = 2;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "📋+", "Nouvel emprunt", COULEUR_SUCCES, 
+//        "Créer un emprunt", e -> afficherDialogueNouvelEmprunt()), gbc);
+//    
+//    gbc.gridx = 3;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "⚠️+", "Ajouter pénalité", COULEUR_ATTENTION, 
+//        "Nouvelle pénalité", e -> afficherDialogueAjoutPenalite()), gbc);
 //
-//        double moyenneEmprunts = etudiants.isEmpty() ? 0 : 
-//            (double) emprunts.stream().filter(e -> e.getDateRetourEffectif() != null).count() / etudiants.size();
+//    // Deuxième rangée (4 boutons)
+//    gbc.gridy = 1;
+//    
+//    gbc.gridx = 0;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "👥", "Liste étudiants", COULEUR_ORANGE, 
+//        "Voir tous les étudiants", e -> afficherListeEtudiants()), gbc);
+//    
+//    gbc.gridx = 1;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "📚", "Liste livres", COULEUR_TURQUOISE, 
+//        "Voir tous les livres", e -> afficherListeLivres()), gbc);
+//    
+//    gbc.gridx = 2;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "📊", "Rapport", COULEUR_PRINCIPALE, 
+//        "Générer un rapport", e -> afficherRapport()), gbc);
+//    
+//    gbc.gridx = 3;
+//    buttonPanel.add(createEnhancedActionButton(
+//        "🔄", "Actualiser", COULEUR_SECONDAIRE, 
+//        "Rafraîchir les données", e -> rafraichirComplet()), gbc);
 //
-//        double dureeMoyenne = emprunts.stream()
-//            .filter(e -> e.getDateRetourEffectif() != null)
-//            .mapToLong(e -> e.getDateRetourEffectif().getTime() - e.getDateEmprunt().getTime())
-//            .average()
-//            .orElse(0) / (1000 * 60 * 60 * 24);
-//
-//        long totalRetours = emprunts.stream().filter(e -> e.getDateRetourEffectif() != null).count();
-//        long retards = emprunts.stream()
-//            .filter(e -> e.getDateRetourEffectif() != null && e.isEstEnRetard())
-//            .count();
-//        double tauxPonctualite = totalRetours == 0 ? 100 : 
-//            (double) (totalRetours - retards) / totalRetours * 100;
-//
-//        panel.add(createStatItem("📊 Taux d'occupation", 
-//            String.format("%.1f%%", tauxOccupation), COULEUR_PRINCIPALE));
-//        panel.add(createStatItem("📚 Moyenne/étudiant", 
-//            String.format("%.1f", moyenneEmprunts), COULEUR_VIOLET));
-//        panel.add(createStatItem("⏱️ Durée moyenne", 
-//            String.format("%.1f jours", dureeMoyenne), COULEUR_ORANGE));
-//        panel.add(createStatItem("✅ Ponctualité", 
-//            String.format("%.1f%%", tauxPonctualite), COULEUR_SUCCES));
-//
-//        return panel;
-//    }
-//
-//    private JPanel createStatItem(String titre, String valeur, Color couleur) {
-//        JPanel item = new JPanel(new BorderLayout());
-//        item.setBackground(Color.WHITE);
-//        item.setBorder(BorderFactory.createEmptyBorder(5, 5, 5, 5));
-//        
-//        JLabel titreLabel = new JLabel(titre);
-//        titreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 10));
-//        titreLabel.setForeground(Color.GRAY);
-//        item.add(titreLabel, BorderLayout.NORTH);
-//        
-//        JLabel valeurLabel = new JLabel(valeur);
-//        valeurLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
-//        valeurLabel.setForeground(couleur);
-//        item.add(valeurLabel, BorderLayout.CENTER);
-//        
-//        return item;
-//    }
-//
-    private JPanel createQuickActionsPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBackground(Color.WHITE);
-        panel.setBorder(BorderFactory.createCompoundBorder(
-            new LineBorder(new Color(230, 230, 230), 1),
-            BorderFactory.createEmptyBorder(15, 15, 15, 15)
-        ));
+//    // Panneau avec défilement si nécessaire
+//    JScrollPane scrollPane = new JScrollPane(buttonPanel);
+//    scrollPane.setBorder(null);
+//    scrollPane.setBackground(Color.WHITE);
+//    scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
+//    scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+//    
+//    panel.add(scrollPane, BorderLayout.CENTER);
+//    
+//    return panel;
+//}
+private JPanel createQuickActionsPanel() {
+    JPanel panel = new JPanel(new BorderLayout());
+    panel.setBackground(Color.WHITE);
+    panel.setBorder(BorderFactory.createCompoundBorder(
+        new LineBorder(new Color(220, 220, 220), 1),
+        BorderFactory.createEmptyBorder(15, 15, 15, 15)
+    ));
 
-        JLabel title = new JLabel("⚡ Actions rapides");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 14));
-        title.setForeground(COULEUR_TEXTE_SOMBRE);
-        panel.add(title, BorderLayout.NORTH);
+    JLabel title = new JLabel("⚡ Actions rapides");
+    title.setFont(new Font("Segoe UI", Font.BOLD, 16));
+    title.setForeground(COULEUR_TEXTE_SOMBRE);
+    panel.add(title, BorderLayout.NORTH);
 
-        JPanel buttonGrid = new JPanel(new GridLayout(4, 2, 10, 10));
-        buttonGrid.setOpaque(false);
-        buttonGrid.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
+    // Grille 2x4 avec espaces généreux
+    JPanel gridPanel = new JPanel(new GridLayout(2, 4, 15, 15));
+    gridPanel.setBackground(Color.WHITE);
+    gridPanel.setBorder(BorderFactory.createEmptyBorder(10, 5, 5, 5));
 
-        JButton btnAjoutEtudiant = createQuickActionButton("➕ Ajouter étudiant", COULEUR_PRINCIPALE);
-        btnAjoutEtudiant.addActionListener(e -> afficherDialogueAjoutEtudiant());
+    // Ajout des boutons
+    gridPanel.add(createLargeActionButton("👤+", "Étudiant", COULEUR_PRINCIPALE, 
+        "Ajouter un étudiant", e -> afficherDialogueAjoutEtudiant()));
+    
+    gridPanel.add(createLargeActionButton("📕+", "Livre", COULEUR_VIOLET, 
+        "Ajouter un livre", e -> afficherDialogueAjoutLivre()));
+    
+    gridPanel.add(createLargeActionButton("📋+", "Emprunt", COULEUR_SUCCES, 
+        "Nouvel emprunt", e -> afficherDialogueNouvelEmprunt()));
+    
+    gridPanel.add(createLargeActionButton("⚠️+", "Pénalité", COULEUR_ATTENTION, 
+        "Ajouter pénalité", e -> afficherDialogueAjoutPenalite()));
+    
+    gridPanel.add(createLargeActionButton("👥", "Étudiants", COULEUR_ORANGE, 
+        "Liste des étudiants", e -> afficherListeEtudiants()));
+    
+    gridPanel.add(createLargeActionButton("📚", "Livres", COULEUR_TURQUOISE, 
+        "Liste des livres", e -> afficherListeLivres()));
+    
+    gridPanel.add(createLargeActionButton("📊", "Rapport", COULEUR_PRINCIPALE, 
+        "Générer rapport", e -> afficherRapport()));
+    
+    gridPanel.add(createLargeActionButton("🔄", "Actualiser", COULEUR_SECONDAIRE, 
+        "Rafraîchir", e -> rafraichirComplet()));
 
-        JButton btnAjoutLivre = createQuickActionButton("📕 Ajouter livre", COULEUR_VIOLET);
-        btnAjoutLivre.addActionListener(e -> afficherDialogueAjoutLivre());
+    panel.add(gridPanel, BorderLayout.CENTER);
+    
+    return panel;
+}
 
-        JButton btnNouvelEmprunt = createQuickActionButton("📋 Nouvel emprunt", COULEUR_SUCCES);
-        btnNouvelEmprunt.addActionListener(e -> afficherDialogueNouvelEmprunt());
+private JButton createLargeActionButton(String icon, String text, Color bgColor, 
+                                        String tooltip, ActionListener action) {
+    String buttonText = "<html><center><span style='font-size:16px;'>" + icon + 
+                       "</span><br><b>" + text + "</b></center></html>";
+    
+    JButton btn = new JButton(buttonText);
+    btn.setBackground(bgColor);
+    btn.setForeground(Color.WHITE);
+    btn.setFocusPainted(false);
+    btn.setBorderPainted(false);
+    btn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+    btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    btn.setToolTipText(tooltip);
+    
+    // Taille généreuse
+    btn.setPreferredSize(new Dimension(130, 80));
+    
+    // Bordure arrondie
+    btn.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createLineBorder(bgColor.darker(), 1, true),
+        BorderFactory.createEmptyBorder(10, 5, 10, 5)
+    ));
+    
+    // Effet de survol
+    btn.addMouseListener(new MouseAdapter() {
+        public void mouseEntered(MouseEvent evt) {
+            btn.setBackground(bgColor.brighter());
+        }
+        public void mouseExited(MouseEvent evt) {
+            btn.setBackground(bgColor);
+        }
+    });
+    
+    btn.addActionListener(action);
+    
+    return btn;
+}
+/**
+ * Crée un bouton d'action rapide amélioré avec plus d'espace
+ */
+private JButton createEnhancedActionButton(String icon, String text, Color bgColor, 
+                                           String tooltip, ActionListener action) {
+    // Utiliser HTML pour un meilleur formatage
+    String buttonText = "<html><center>" + icon + "<br><b>" + text + "</b></center></html>";
+    
+    JButton btn = new JButton(buttonText);
+    btn.setBackground(bgColor);
+    btn.setForeground(Color.WHITE);
+    btn.setFocusPainted(false);
+    btn.setBorderPainted(false);
+    btn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+    btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    btn.setToolTipText(tooltip);
+    
+    // Taille fixe plus grande pour plus de lisibilité
+    btn.setPreferredSize(new Dimension(120, 70));
+    btn.setMinimumSize(new Dimension(100, 60));
+    btn.setMaximumSize(new Dimension(140, 80));
+    
+    // Ajouter une bordure arrondie
+    btn.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createLineBorder(bgColor.darker(), 1, true),
+        BorderFactory.createEmptyBorder(8, 5, 8, 5)
+    ));
+    
+    // Effet de survol
+    btn.addMouseListener(new MouseAdapter() {
+        public void mouseEntered(MouseEvent evt) {
+            btn.setBackground(bgColor.brighter());
+            btn.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(bgColor.darker().darker(), 2, true),
+                BorderFactory.createEmptyBorder(7, 4, 7, 4)
+            ));
+        }
+        public void mouseExited(MouseEvent evt) {
+            btn.setBackground(bgColor);
+            btn.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(bgColor.darker(), 1, true),
+                BorderFactory.createEmptyBorder(8, 5, 8, 5)
+            ));
+        }
+    });
+    
+    btn.addActionListener(action);
+    
+    return btn;
+}
 
-        JButton btnAjoutPenalite = createQuickActionButton("⛔ Ajouter pénalité", COULEUR_ATTENTION);
-        btnAjoutPenalite.addActionListener(e -> afficherDialogueAjoutPenalite());
-
-        JButton btnListeEtudiants = createQuickActionButton("👥 Voir étudiants", COULEUR_ORANGE);
-        btnListeEtudiants.addActionListener(e -> afficherListeEtudiants());
-
-        JButton btnListeLivres = createQuickActionButton("📚 Voir livres", COULEUR_TURQUOISE);
-        btnListeLivres.addActionListener(e -> afficherListeLivres());
-
-        JButton btnRapport = createQuickActionButton("📊 Rapport rapide", COULEUR_PRINCIPALE);
-        btnRapport.addActionListener(e -> afficherRapport());
-
-        JButton btnRefresh = createQuickActionButton("🔄 Actualiser", COULEUR_SECONDAIRE);
-        btnRefresh.addActionListener(e -> rafraichirComplet());
-
-        buttonGrid.add(btnAjoutEtudiant);
-        buttonGrid.add(btnAjoutLivre);
-        buttonGrid.add(btnNouvelEmprunt);
-        buttonGrid.add(btnAjoutPenalite);
-        buttonGrid.add(btnListeEtudiants);
-        buttonGrid.add(btnListeLivres);
-        buttonGrid.add(btnRapport);
-        buttonGrid.add(btnRefresh);
-
-        panel.add(buttonGrid, BorderLayout.CENTER);
-        return panel;
-    }
+/**
+ * Version alternative avec texte normal (non HTML) si vous préférez
+ */
+private JButton createSimpleActionButton(String icon, String text, Color bgColor, 
+                                         String tooltip, ActionListener action) {
+    JButton btn = new JButton(icon + " " + text);
+    btn.setBackground(bgColor);
+    btn.setForeground(Color.WHITE);
+    btn.setFocusPainted(false);
+    btn.setBorderPainted(false);
+    btn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+    btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    btn.setToolTipText(tooltip);
+    
+    // Taille fixe
+    btn.setPreferredSize(new Dimension(130, 50));
+    btn.setMinimumSize(new Dimension(120, 45));
+    
+    // Bordure
+    btn.setBorder(BorderFactory.createCompoundBorder(
+        BorderFactory.createLineBorder(bgColor.darker(), 1, true),
+        BorderFactory.createEmptyBorder(8, 10, 8, 10)
+    ));
+    
+    // Effet de survol
+    btn.addMouseListener(new MouseAdapter() {
+        public void mouseEntered(MouseEvent evt) {
+            btn.setBackground(bgColor.brighter());
+        }
+        public void mouseExited(MouseEvent evt) {
+            btn.setBackground(bgColor);
+        }
+    });
+    
+    btn.addActionListener(action);
+    
+    return btn;
+}
     
     private JPanel createMonthlyPerformance() {
     JPanel panel = new JPanel(new BorderLayout());
