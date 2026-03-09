@@ -1196,105 +1196,125 @@ private JButton createSimpleActionButton(String icon, String text, Color bgColor
         }
     }
 
-    private void afficherDialogueNouvelEmprunt() {
-        List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
-        List<LivreBean> livresDispo = parent.getGestionLivre().getListe().stream()
-            .filter(LivreBean::isDisponible)
-            .collect(Collectors.toList());
+   // MODIFICATION 1: Dans la méthode afficherDialogueNouvelEmprunt() - Ajouter la vérification des doublons
 
-        if (etudiants.isEmpty()) {
-            showToast("Aucun étudiant enregistré !", COULEUR_ATTENTION);
-            return;
-        }
-        if (livresDispo.isEmpty()) {
-            showToast("Aucun livre disponible !", COULEUR_ATTENTION);
-            return;
-        }
+private void afficherDialogueNouvelEmprunt() {
+    List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
+    List<LivreBean> livresDispo = parent.getGestionLivre().getListe().stream()
+        .filter(LivreBean::isDisponible)
+        .collect(Collectors.toList());
 
-        JComboBox<EtudiantBean> comboEtudiant = new JComboBox<>(etudiants.toArray(new EtudiantBean[0]));
-        JComboBox<LivreBean> comboLivre = new JComboBox<>(livresDispo.toArray(new LivreBean[0]));
-        JSpinner spinnerDuree = new JSpinner(new SpinnerNumberModel(15, 1, 30, 1));
+    if (etudiants.isEmpty()) {
+        showToast("Aucun étudiant enregistré !", COULEUR_ATTENTION);
+        return;
+    }
+    if (livresDispo.isEmpty()) {
+        showToast("Aucun livre disponible !", COULEUR_ATTENTION);
+        return;
+    }
 
-        comboEtudiant.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, 
-                    int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof EtudiantBean) {
-                    EtudiantBean e = (EtudiantBean) value;
-                    setText(e.getPrenom() + " " + e.getNom() + " (" + e.getEmail() + ")");
-                }
-                return this;
+    JComboBox<EtudiantBean> comboEtudiant = new JComboBox<>(etudiants.toArray(new EtudiantBean[0]));
+    JComboBox<LivreBean> comboLivre = new JComboBox<>(livresDispo.toArray(new LivreBean[0]));
+    JSpinner spinnerDuree = new JSpinner(new SpinnerNumberModel(15, 1, 30, 1));
+
+    // Afficher le matricule dans la liste des étudiants
+    comboEtudiant.setRenderer(new DefaultListCellRenderer() {
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, 
+                int index, boolean isSelected, boolean cellHasFocus) {
+            super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            if (value instanceof EtudiantBean) {
+                EtudiantBean e = (EtudiantBean) value;
+                setText(e.getMatricule() + " - " + e.getPrenom() + " " + e.getNom());
             }
-        });
+            return this;
+        }
+    });
 
-        comboLivre.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(JList<?> list, Object value, 
-                    int index, boolean isSelected, boolean cellHasFocus) {
-                super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
-                if (value instanceof LivreBean) {
-                    LivreBean l = (LivreBean) value;
-                    setText(l.getTitre() + " - " + l.getAuteur());
-                }
-                return this;
+    // Afficher le nombre d'exemplaires disponibles
+    comboLivre.setRenderer(new DefaultListCellRenderer() {
+        @Override
+        public Component getListCellRendererComponent(JList<?> list, Object value, 
+                int index, boolean isSelected, boolean cellHasFocus) {
+            super.getListCellRendererComponent(list, value, index, isSelected, cellHasFocus);
+            if (value instanceof LivreBean) {
+                LivreBean l = (LivreBean) value;
+                setText(l.getTitre() + " - " + l.getAuteur() + 
+                       " (" + l.getExemplairesDisponibles() + "/" + l.getExemplairesTotal() + " dispo)");
             }
-        });
+            return this;
+        }
+    });
 
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+    JPanel panel = new JPanel(new GridBagLayout());
+    panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(5, 5, 5, 5);
+    gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel titleLabel = new JLabel("📋 Nouvel emprunt");
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        titleLabel.setForeground(COULEUR_SUCCES);
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        panel.add(titleLabel, gbc);
+    JLabel titleLabel = new JLabel("📋 Nouvel emprunt");
+    titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+    titleLabel.setForeground(COULEUR_SUCCES);
+    gbc.gridx = 0;
+    gbc.gridy = 0;
+    gbc.gridwidth = 2;
+    panel.add(titleLabel, gbc);
 
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        gbc.gridx = 0;
-        panel.add(new JLabel("Étudiant:"), gbc);
-        gbc.gridx = 1;
-        panel.add(comboEtudiant, gbc);
+    gbc.gridy = 1;
+    gbc.gridwidth = 1;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Étudiant:"), gbc);
+    gbc.gridx = 1;
+    panel.add(comboEtudiant, gbc);
 
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        panel.add(new JLabel("Livre:"), gbc);
-        gbc.gridx = 1;
-        panel.add(comboLivre, gbc);
+    gbc.gridy = 2;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Livre:"), gbc);
+    gbc.gridx = 1;
+    panel.add(comboLivre, gbc);
 
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        panel.add(new JLabel("Durée (jours):"), gbc);
-        gbc.gridx = 1;
-        panel.add(spinnerDuree, gbc);
+    gbc.gridy = 3;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Durée (jours):"), gbc);
+    gbc.gridx = 1;
+    panel.add(spinnerDuree, gbc);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, 
-            "Nouvel emprunt", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    int result = JOptionPane.showConfirmDialog(this, panel, 
+        "Nouvel emprunt", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        
+    if (result == JOptionPane.OK_OPTION) {
+        EtudiantBean etu = (EtudiantBean) comboEtudiant.getSelectedItem();
+        LivreBean livre = (LivreBean) comboLivre.getSelectedItem();
+        int duree = (int) spinnerDuree.getValue();
+
+        try {
+            // Vérifier si l'étudiant a déjà emprunté ce livre
+            boolean dejaEmprunte = false;
+            for (int idEmprunt : etu.getEmpruntsEnCours()) {
+                EmpruntBean empruntExistant = parent.getGestionEmprunt().trouverParId(idEmprunt);
+                if (empruntExistant != null && empruntExistant.getIdLivre() == livre.getId()) {
+                    dejaEmprunte = true;
+                    break;
+                }
+            }
             
-        if (result == JOptionPane.OK_OPTION) {
-            EtudiantBean etu = (EtudiantBean) comboEtudiant.getSelectedItem();
-            LivreBean livre = (LivreBean) comboLivre.getSelectedItem();
-            int duree = (int) spinnerDuree.getValue();
-
-            try {
-                boolean ok = parent.getGestionEmprunt().emprunter(etu.getId(), livre.getId(), duree);
-                if (ok) {
-                    rafraichirDonnees();
-                    showToast("Emprunt enregistré avec succès !", COULEUR_SUCCES);
-                } else {
-                    showToast("Échec de l'emprunt (étudiant pénalisé)", COULEUR_ATTENTION);
-                }
-            } catch (IOException ex) {
-                showToast("Erreur: " + ex.getMessage(), COULEUR_DANGER);
+            if (dejaEmprunte) {
+                showToast("❌ Vous avez déjà emprunté ce livre !", COULEUR_DANGER);
+                return;
             }
+            
+            boolean ok = parent.getGestionEmprunt().emprunter(etu.getId(), livre.getId(), duree);
+            if (ok) {
+                rafraichirDonnees();
+                showToast("✅ Emprunt enregistré avec succès !", COULEUR_SUCCES);
+            } else {
+                showToast("❌ Échec de l'emprunt (étudiant pénalisé)", COULEUR_ATTENTION);
+            }
+        } catch (IOException ex) {
+            showToast("❌ Erreur: " + ex.getMessage(), COULEUR_DANGER);
         }
     }
+}
 
     private void afficherDialogueAjoutPenalite() {
         List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
@@ -1396,58 +1416,90 @@ private JButton createSimpleActionButton(String icon, String text, Color bgColor
     }
 
     private void afficherListeEtudiants() {
-        List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
-        
-        String[] colonnes = {"ID", "Nom", "Prénom", "Email", "Emprunts"};
-        Object[][] donnees = new Object[etudiants.size()][5];
-        
-        for (int i = 0; i < etudiants.size(); i++) {
-            EtudiantBean e = etudiants.get(i);
-            donnees[i][0] = e.getId();
-            donnees[i][1] = e.getNom();
-            donnees[i][2] = e.getPrenom();
-            donnees[i][3] = e.getEmail();
-            donnees[i][4] = e.getEmpruntsEnCours().size();
-        }
-        
-        JTable table = new JTable(donnees, colonnes);
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        table.setRowHeight(25);
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
-        
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(600, 300));
-        
-        JOptionPane.showMessageDialog(this, scrollPane, 
-            "👥 Liste des étudiants", JOptionPane.PLAIN_MESSAGE);
+    List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
+    
+    String[] colonnes = {"ID", "Matricule", "Nom", "Prénom", "Email", "Emprunts"};
+    Object[][] donnees = new Object[etudiants.size()][6];
+    
+    for (int i = 0; i < etudiants.size(); i++) {
+        EtudiantBean e = etudiants.get(i);
+        donnees[i][0] = e.getId();
+        donnees[i][1] = e.getMatricule() != null ? e.getMatricule() : "NON_DEFINI";
+        donnees[i][2] = e.getNom();
+        donnees[i][3] = e.getPrenom();
+        donnees[i][4] = e.getEmail();
+        donnees[i][5] = e.getEmpruntsEnCours().size();
     }
+    
+    JTable table = new JTable(donnees, colonnes);
+    table.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+    table.setRowHeight(25);
+    table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+    
+    // Ajuster la largeur des colonnes
+    table.getColumnModel().getColumn(0).setPreferredWidth(50);
+    table.getColumnModel().getColumn(1).setPreferredWidth(100);
+    table.getColumnModel().getColumn(2).setPreferredWidth(120);
+    table.getColumnModel().getColumn(3).setPreferredWidth(120);
+    table.getColumnModel().getColumn(4).setPreferredWidth(200);
+    table.getColumnModel().getColumn(5).setPreferredWidth(80);
+    
+    JScrollPane scrollPane = new JScrollPane(table);
+    scrollPane.setPreferredSize(new Dimension(750, 400));
+    
+    JOptionPane.showMessageDialog(this, scrollPane, 
+        "👥 Liste des étudiants", JOptionPane.PLAIN_MESSAGE);
+}
 
-    private void afficherListeLivres() {
-        List<LivreBean> livres = parent.getGestionLivre().getListe();
-        
-        String[] colonnes = {"ID", "Titre", "Auteur", "ISBN", "Disponible"};
-        Object[][] donnees = new Object[livres.size()][5];
-        
-        for (int i = 0; i < livres.size(); i++) {
-            LivreBean l = livres.get(i);
-            donnees[i][0] = l.getId();
-            donnees[i][1] = l.getTitre();
-            donnees[i][2] = l.getAuteur();
-            donnees[i][3] = l.getIsbn();
-            donnees[i][4] = l.isDisponible() ? "✓ Oui" : "✗ Non";
-        }
-        
-        JTable table = new JTable(donnees, colonnes);
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        table.setRowHeight(25);
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
-        
-        JScrollPane scrollPane = new JScrollPane(table);
-        scrollPane.setPreferredSize(new Dimension(700, 300));
-        
-        JOptionPane.showMessageDialog(this, scrollPane, 
-            "📚 Liste des livres", JOptionPane.PLAIN_MESSAGE);
+   private void afficherListeLivres() {
+    List<LivreBean> livres = parent.getGestionLivre().getListe();
+    
+    String[] colonnes = {"ID", "Titre", "Auteur", "ISBN", "Disponibles", "Total", "Emprunts"};
+    Object[][] donnees = new Object[livres.size()][7];
+    
+    for (int i = 0; i < livres.size(); i++) {
+        LivreBean l = livres.get(i);
+        donnees[i][0] = l.getId();
+        donnees[i][1] = l.getTitre();
+        donnees[i][2] = l.getAuteur();
+        donnees[i][3] = l.getIsbn();
+        donnees[i][4] = l.getExemplairesDisponibles();
+        donnees[i][5] = l.getExemplairesTotal();
+        donnees[i][6] = l.getNbEmprunts();
     }
+    
+    JTable table = new JTable(donnees, colonnes);
+    table.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+    table.setRowHeight(25);
+    table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+    
+    // Colorier les lignes selon la disponibilité
+    table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value,
+                boolean isSelected, boolean hasFocus, int row, int column) {
+            Component c = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+            
+            if (!isSelected) {
+                int disponibles = (int) table.getValueAt(row, 4);
+                if (disponibles == 0) {
+                    c.setBackground(new Color(255, 220, 220)); // Rouge clair
+                } else if (disponibles < 3) {
+                    c.setBackground(new Color(255, 255, 200)); // Jaune clair
+                } else {
+                    c.setBackground(new Color(220, 255, 220)); // Vert clair
+                }
+            }
+            return c;
+        }
+    });
+    
+    JScrollPane scrollPane = new JScrollPane(table);
+    scrollPane.setPreferredSize(new Dimension(900, 400));
+    
+    JOptionPane.showMessageDialog(this, scrollPane, 
+        "📚 Liste des livres", JOptionPane.PLAIN_MESSAGE);
+}
 
     private void afficherRapport() {
         com.biblio.export.ExportateurDonnees export = 
