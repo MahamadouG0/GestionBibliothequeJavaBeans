@@ -1,10 +1,12 @@
 package com.biblio.gui;
 
 import com.biblio.beans.EtudiantBean;
+import com.biblio.gestion.GestionEtudiant;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import java.awt.*;
+import java.awt.event.*;
 import java.io.IOException;
 import java.util.List;
 
@@ -18,7 +20,6 @@ public class EtudiantPanel extends JPanel {
     private static final Color COULEUR_SECONDAIRE = new Color(52, 73, 94);
     private static final Color COULEUR_ACCENT = new Color(46, 204, 113);
     private static final Color COULEUR_FOND_TABLEAU = Color.WHITE;
-    private static final Color COULEUR_LIGNE_PAIRE = new Color(248, 249, 249);
 
     public EtudiantPanel(BibliothequeGUI parent) {
         this.parent = parent;
@@ -33,15 +34,14 @@ public class EtudiantPanel extends JPanel {
         titleLabel.setBorder(BorderFactory.createEmptyBorder(0, 0, 10, 0));
         add(titleLabel, BorderLayout.NORTH);
 
-        // Créer le modèle de table
-        String[] columns = {"ID", "Nom", "Prénom", "Email", "Emprunts en cours"};
+        // Créer le modèle de table avec la colonne Matricule
+        String[] columns = {"ID", "Matricule", "Nom", "Prénom", "Email", "Emprunts"};
         tableModel = new DefaultTableModel(columns, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
-        
         
         table = new JTable(tableModel);
         table.setRowHeight(30);
@@ -64,7 +64,7 @@ public class EtudiantPanel extends JPanel {
         scrollPane.getViewport().setBackground(COULEUR_FOND_TABLEAU);
         add(scrollPane, BorderLayout.CENTER);
 
-        // Panneau de boutons avec design moderne
+        // Panneau de boutons
         JPanel buttonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 10));
         buttonPanel.setBackground(new Color(236, 240, 241));
 
@@ -98,12 +98,11 @@ public class EtudiantPanel extends JPanel {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setPreferredSize(new Dimension(120, 35));
         
-        // Effet hover
-        btn.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
+        btn.addMouseListener(new MouseAdapter() {
+            public void mouseEntered(MouseEvent evt) {
                 btn.setBackground(bgColor.brighter());
             }
-            public void mouseExited(java.awt.event.MouseEvent evt) {
+            public void mouseExited(MouseEvent evt) {
                 btn.setBackground(bgColor);
             }
         });
@@ -111,57 +110,149 @@ public class EtudiantPanel extends JPanel {
         return btn;
     }
 
+//    private void chargerDonnees() {
+//        tableModel.setRowCount(0);
+//        List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
+//        
+//        // Trier par matricule
+//        etudiants.sort((e1, e2) -> e1.getMatricule().compareTo(e2.getMatricule()));
+//        
+//        for (EtudiantBean e : etudiants) {
+//            Object[] row = {
+//                e.getId(),
+//                e.getMatricule(),
+//                e.getNom(),
+//                e.getPrenom(),
+//                e.getEmail(),
+//                e.getEmpruntsEnCours().size()
+//            };
+//            tableModel.addRow(row);
+//        }
+//    }
     private void chargerDonnees() {
-        tableModel.setRowCount(0);
-        List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
-        for (EtudiantBean e : etudiants) {
-            Object[] row = {
-                e.getId(),
-                e.getNom(),
-                e.getPrenom(),
-                e.getEmail(),
-                e.getEmpruntsEnCours().size()
-            };
-            tableModel.addRow(row);
+    tableModel.setRowCount(0);
+    List<EtudiantBean> etudiants = parent.getGestionEtudiant().getListe();
+    
+    // Trier par matricule en gérant les valeurs null
+    etudiants.sort((e1, e2) -> {
+        String m1 = e1.getMatricule();
+        String m2 = e2.getMatricule();
+        
+        if (m1 == null && m2 == null) return 0;
+        if (m1 == null) return -1;  // Les null en premier
+        if (m2 == null) return 1;
+        return m1.compareTo(m2);
+    });
+    
+    for (EtudiantBean e : etudiants) {
+        String matricule = e.getMatricule();
+        if (matricule == null) {
+            matricule = "NON_DEFINI";
         }
+        
+        Object[] row = {
+            e.getId(),
+            matricule,
+            e.getNom(),
+            e.getPrenom(),
+            e.getEmail(),
+            e.getEmpruntsEnCours().size()
+        };
+        tableModel.addRow(row);
     }
+}
 
     public void ajouterEtudiant() {
-        JTextField nomField = new JTextField();
-        JTextField prenomField = new JTextField();
-        JTextField emailField = new JTextField();
+        JTextField matriculeField = new JTextField(15);
+        JTextField nomField = new JTextField(15);
+        JTextField prenomField = new JTextField(15);
+        JTextField emailField = new JTextField(15);
 
-        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+        JPanel panel = new JPanel(new GridBagLayout());
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panel.add(new JLabel("Nom:"));
-        panel.add(nomField);
-        panel.add(new JLabel("Prénom:"));
-        panel.add(prenomField);
-        panel.add(new JLabel("Email:"));
-        panel.add(emailField);
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(5, 5, 5, 5);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+
+        // Titre
+        JLabel titleLabel = new JLabel("➕ Ajouter un étudiant");
+        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        titleLabel.setForeground(COULEUR_PRINCIPALE);
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        panel.add(titleLabel, gbc);
+
+        // Matricule
+        gbc.gridy = 1;
+        gbc.gridwidth = 1;
+        gbc.gridx = 0;
+        panel.add(new JLabel("Matricule:"), gbc);
+        gbc.gridx = 1;
+        panel.add(matriculeField, gbc);
+
+        // Nom
+        gbc.gridy = 2;
+        gbc.gridx = 0;
+        panel.add(new JLabel("Nom:"), gbc);
+        gbc.gridx = 1;
+        panel.add(nomField, gbc);
+
+        // Prénom
+        gbc.gridy = 3;
+        gbc.gridx = 0;
+        panel.add(new JLabel("Prénom:"), gbc);
+        gbc.gridx = 1;
+        panel.add(prenomField, gbc);
+
+        // Email
+        gbc.gridy = 4;
+        gbc.gridx = 0;
+        panel.add(new JLabel("Email:"), gbc);
+        gbc.gridx = 1;
+        panel.add(emailField, gbc);
 
         int result = JOptionPane.showConfirmDialog(this, panel, "➕ Ajouter un étudiant",
                 JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+                
         if (result == JOptionPane.OK_OPTION) {
+            String matricule = matriculeField.getText().trim();
+            String nom = nomField.getText().trim();
+            String prenom = prenomField.getText().trim();
+            String email = emailField.getText().trim();
+            
+            if (matricule.isEmpty() || nom.isEmpty() || prenom.isEmpty() || email.isEmpty()) {
+                JOptionPane.showMessageDialog(this, 
+                    "Tous les champs doivent être remplis.", 
+                    "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            
             try {
-                parent.getGestionEtudiant().ajouterEtudiant(
-                        nomField.getText().trim(),
-                        prenomField.getText().trim(),
-                        emailField.getText().trim()
-                );
-                chargerDonnees();
-                JOptionPane.showMessageDialog(this, "Étudiant ajouté avec succès!", 
-                    "Succès", JOptionPane.INFORMATION_MESSAGE);
+                if (parent.getGestionEtudiant().matriculeExiste(matricule)) {
+                    JOptionPane.showMessageDialog(this, 
+                        "Ce matricule existe déjà. Veuillez en choisir un autre.", 
+                        "Erreur", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+                
+                boolean ajoute = parent.getGestionEtudiant().ajouterEtudiant(matricule, nom, prenom, email);
+                if (ajoute) {
+                    chargerDonnees();
+                    JOptionPane.showMessageDialog(this, "Étudiant ajouté avec succès!", 
+                        "Succès", JOptionPane.INFORMATION_MESSAGE);
+                } else {
+                    JOptionPane.showMessageDialog(this, 
+                        "Erreur lors de l'ajout de l'étudiant.", 
+                        "Erreur", JOptionPane.ERROR_MESSAGE);
+                }
             } catch (IOException ex) {
                 JOptionPane.showMessageDialog(this, "Erreur: " + ex.getMessage(),
                         "Erreur", JOptionPane.ERROR_MESSAGE);
             }
         }
     }
-public void declencherAjout() {
-    // Appeler directement la méthode d'ajout existante
-    ajouterEtudiant();
-}
+
     private void modifierEtudiant() {
         int selectedRow = table.getSelectedRow();
         if (selectedRow == -1) {
@@ -178,8 +269,15 @@ public void declencherAjout() {
         JTextField prenomField = new JTextField(etu.getPrenom());
         JTextField emailField = new JTextField(etu.getEmail());
 
-        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+        JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
         panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        
+        // Afficher le matricule (non modifiable)
+        panel.add(new JLabel("Matricule:"));
+        JLabel matriculeLabel = new JLabel(etu.getMatricule());
+        matriculeLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        panel.add(matriculeLabel);
+        
         panel.add(new JLabel("Nom:"));
         panel.add(nomField);
         panel.add(new JLabel("Prénom:"));

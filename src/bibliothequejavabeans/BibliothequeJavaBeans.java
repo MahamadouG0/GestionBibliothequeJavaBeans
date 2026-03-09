@@ -11,7 +11,6 @@ import com.biblio.gestion.GestionPenalite;
 import com.biblio.gestion.GestionRecommendation;
 import com.biblio.gestion.GestionStatistique;
 import com.biblio.gui.BibliothequeGUI;
-import com.biblio.main.Main;
 import java.io.IOException;
 import java.util.Scanner;
 import javax.swing.JDialog;
@@ -50,9 +49,6 @@ public class BibliothequeJavaBeans {
             }
         });
         
-        
-        Main m = new Main();
-        m.run();
 
     }
 

@@ -139,6 +139,7 @@ public class LivrePanel extends JPanel {
     }
 
     private void chargerDonnees() {
+        String[] columns = {"ID", "Titre", "Auteur", "ISBN", "Disponibles", "Total", "Emprunts"};
         tableModel.setRowCount(0);
         List<LivreBean> livres = parent.getGestionLivre().getListe();
         for (LivreBean l : livres) {
@@ -147,46 +148,85 @@ public class LivrePanel extends JPanel {
                 l.getTitre(),
                 l.getAuteur(),
                 l.getIsbn(),
-                l.isDisponible()
+                l.getExemplairesDisponibles(),
+                l.getExemplairesTotal(),
+                l.getNbEmprunts()
             };
             tableModel.addRow(row);
         }
     }
 
-    public void ajouterLivre() {
-        JTextField titreField = new JTextField();
-        JTextField auteurField = new JTextField();
-        JTextField isbnField = new JTextField();
+//    public void ajouterLivre() {
+//        JTextField titreField = new JTextField();
+//        JTextField auteurField = new JTextField();
+//        JTextField isbnField = new JTextField();
+//
+//        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+//        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+//        panel.add(new JLabel("Titre:"));
+//        panel.add(titreField);
+//        panel.add(new JLabel("Auteur:"));
+//        panel.add(auteurField);
+//        panel.add(new JLabel("ISBN:"));
+//        panel.add(isbnField);
+//
+//        int result = JOptionPane.showConfirmDialog(this, panel, "➕ Ajouter un livre",
+//                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+//        if (result == JOptionPane.OK_OPTION) {
+//            try {
+//                parent.getGestionLivre().ajouterLivre(
+//                        titreField.getText().trim(),
+//                        auteurField.getText().trim(),
+//                        isbnField.getText().trim()
+//                );
+//                chargerDonnees();
+//                JOptionPane.showMessageDialog(this, "Livre ajouté avec succès!", 
+//                    "Succès", JOptionPane.INFORMATION_MESSAGE);
+//            } catch (IOException ex) {
+//                JOptionPane.showMessageDialog(this, "Erreur: " + ex.getMessage(),
+//                        "Erreur", JOptionPane.ERROR_MESSAGE);
+//            }
+//        }
+//    }
+//    public void declencherAjout() {
+//    ajouterLivre();
+//}
+    
+    private void ajouterLivre() {
+    JTextField titreField = new JTextField(15);
+    JTextField auteurField = new JTextField(15);
+    JTextField isbnField = new JTextField(15);
+    JSpinner spinnerExemplaires = new JSpinner(new SpinnerNumberModel(1, 1, 100, 1));
 
-        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
-        panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
-        panel.add(new JLabel("Titre:"));
-        panel.add(titreField);
-        panel.add(new JLabel("Auteur:"));
-        panel.add(auteurField);
-        panel.add(new JLabel("ISBN:"));
-        panel.add(isbnField);
+    JPanel panel = new JPanel(new GridLayout(4, 2, 10, 10));
+    panel.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+    panel.add(new JLabel("Titre:"));
+    panel.add(titreField);
+    panel.add(new JLabel("Auteur:"));
+    panel.add(auteurField);
+    panel.add(new JLabel("ISBN:"));
+    panel.add(isbnField);
+    panel.add(new JLabel("Nombre d'exemplaires:"));
+    panel.add(spinnerExemplaires);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, "➕ Ajouter un livre",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (result == JOptionPane.OK_OPTION) {
-            try {
-                parent.getGestionLivre().ajouterLivre(
-                        titreField.getText().trim(),
-                        auteurField.getText().trim(),
-                        isbnField.getText().trim()
-                );
-                chargerDonnees();
-                JOptionPane.showMessageDialog(this, "Livre ajouté avec succès!", 
-                    "Succès", JOptionPane.INFORMATION_MESSAGE);
-            } catch (IOException ex) {
-                JOptionPane.showMessageDialog(this, "Erreur: " + ex.getMessage(),
-                        "Erreur", JOptionPane.ERROR_MESSAGE);
-            }
+    int result = JOptionPane.showConfirmDialog(this, panel, "➕ Ajouter un livre",
+            JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    if (result == JOptionPane.OK_OPTION) {
+        try {
+            parent.getGestionLivre().ajouterLivre(
+                titreField.getText().trim(),
+                auteurField.getText().trim(),
+                isbnField.getText().trim(),
+                (int) spinnerExemplaires.getValue()
+            );
+            chargerDonnees();
+            JOptionPane.showMessageDialog(this, "Livre ajouté avec succès !", 
+                "Succès", JOptionPane.INFORMATION_MESSAGE);
+        } catch (IOException ex) {
+            JOptionPane.showMessageDialog(this, "Erreur: " + ex.getMessage(),
+                "Erreur", JOptionPane.ERROR_MESSAGE);
         }
     }
-    public void declencherAjout() {
-    ajouterLivre();
 }
 
     private void modifierLivre() {

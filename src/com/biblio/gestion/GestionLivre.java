@@ -21,10 +21,9 @@ public class GestionLivre {
     }
 
     public void ajouterLivre(String titre, String auteur, String isbn) throws IOException {
-        LivreBean l = new LivreBean(titre, auteur, isbn);
-        livres.add(l);
-        persister();
-    }
+    ajouterLivre(titre, auteur, isbn, 1);
+            persister();
+}
 
     public LivreBean trouverParId(int id) {
         for (LivreBean l : livres) {
@@ -40,7 +39,11 @@ public class GestionLivre {
     public void persister() throws IOException {
         persistance.sauvegarder((Serializable) livres, fichier);
     }
-    
+    public void ajouterLivre(String titre, String auteur, String isbn, int exemplaires) throws IOException {
+    LivreBean l = new LivreBean(titre, auteur, isbn, exemplaires);
+    livres.add(l);
+    persister();
+}
     public boolean supprimerLivre(int id) throws IOException {
     LivreBean livre = trouverParId(id);
     if (livre != null) {

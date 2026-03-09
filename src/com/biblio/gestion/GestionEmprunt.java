@@ -31,79 +31,175 @@ public class GestionEmprunt {
         }
     }
 
-    public boolean emprunter(int idEtudiant, int idLivre, int dureeJours) throws IOException {
-        EtudiantBean etu = gestionEtudiant.trouverParId(idEtudiant);
-        LivreBean livre = gestionLivre.trouverParId(idLivre);
-        
-        if (etu == null || livre == null) {
-            return false;
+//    public boolean emprunter(int idEtudiant, int idLivre, int dureeJours) throws IOException {
+//        EtudiantBean etu = gestionEtudiant.trouverParId(idEtudiant);
+//        LivreBean livre = gestionLivre.trouverParId(idLivre);
+//        
+//        if (etu == null || livre == null) {
+//            return false;
+//        }
+//        
+//        if (!livre.isDisponible()) {
+//            return false;
+//        }
+//        
+//
+//if (gestionPenalite.estPenalise(idEtudiant)) {
+//    List<PenaliteBean> penalites = gestionPenalite.getPenalitesActives(idEtudiant);
+//    String types = penalites.stream()
+//        .map(p -> p.getLibelleType())
+//        .collect(Collectors.joining(", "));
+//    System.out.println("Étudiant pénalisé : " + types);
+//    return false;
+//}
+//        
+//        long empruntsEnCours = getEmpruntsEnCoursEtudiant(idEtudiant).count();
+//        if (empruntsEnCours >= 3) {
+//            return false;
+//        }
+//
+//        EmpruntBean e = new EmpruntBean(idEtudiant, idLivre, dureeJours);
+//        emprunts.add(e);
+//        
+//        livre.setDisponible(false);
+//        etu.getEmpruntsEnCours().add(e.getId());
+//        
+//        persister();
+//        gestionLivre.persister();
+//        gestionEtudiant.persister();
+//        
+//        return true;
+//    }
+public boolean emprunter(int idEtudiant, int idLivre, int dureeJours) throws IOException {
+    EtudiantBean etu = gestionEtudiant.trouverParId(idEtudiant);
+    LivreBean livre = gestionLivre.trouverParId(idLivre);
+    
+    if (etu == null || livre == null) {
+        System.out.println("Etudiant ou livre inexistant.");
+        return false;
+    }
+    
+    // Vérifier si l'étudiant a déjà emprunté ce même livre
+    boolean dejaEmprunte = false;
+    for (int idEmprunt : etu.getEmpruntsEnCours()) {
+        EmpruntBean empruntExistant = trouverParId(idEmprunt);
+        if (empruntExistant != null && empruntExistant.getIdLivre() == idLivre) {
+            dejaEmprunte = true;
+            break;
         }
-        
-        if (!livre.isDisponible()) {
-            return false;
-        }
-        
+    }
+    
+    if (dejaEmprunte) {
+        System.out.println("L'etudiant a deja emprunte ce livre !");
+        return false;
+    }
+    
+    // Vérifier la disponibilité des exemplaires
+    if (!livre.isDisponible()) {
+        System.out.println("Aucun exemplaire disponible de ce livre.");
+        return false;
+    }
+    
+    // Vérifier les pénalités
+    if (gestionPenalite.estPenalise(idEtudiant)) {
+        List<PenaliteBean> penalites = gestionPenalite.getPenalitesActives(idEtudiant);
+        String types = penalites.stream()
+            .map(p -> p.getLibelleType())
+            .collect(Collectors.joining(", "));
+        System.out.println("Etudiant penalise : " + types);
+        return false;
+    }
+    
+    // Vérifier le nombre maximum d'emprunts (3 maximum)
+    long empruntsEnCours = getEmpruntsEnCoursEtudiant(idEtudiant).count();
+    if (empruntsEnCours >= 3) {
+        System.out.println("L'etudiant a deja 3 emprunts en cours maximum.");
+        return false;
+    }
 
-if (gestionPenalite.estPenalise(idEtudiant)) {
-    List<PenaliteBean> penalites = gestionPenalite.getPenalitesActives(idEtudiant);
-    String types = penalites.stream()
-        .map(p -> p.getLibelleType())
-        .collect(Collectors.joining(", "));
-    System.out.println("Étudiant pénalisé : " + types);
-    return false;
+    // Créer l'emprunt
+    EmpruntBean e = new EmpruntBean(idEtudiant, idLivre, dureeJours);
+    emprunts.add(e);
+    
+    // Mettre à jour les états
+    livre.emprunterExemplaire();
+    etu.getEmpruntsEnCours().add(e.getId());
+    
+    // Sauvegarder
+    persister();
+    gestionLivre.persister();
+    gestionEtudiant.persister();
+    
+    return true;
 }
-        
-        long empruntsEnCours = getEmpruntsEnCoursEtudiant(idEtudiant).count();
-        if (empruntsEnCours >= 3) {
-            return false;
-        }
-
-        EmpruntBean e = new EmpruntBean(idEtudiant, idLivre, dureeJours);
-        emprunts.add(e);
-        
-        livre.setDisponible(false);
-        etu.getEmpruntsEnCours().add(e.getId());
-        
-        persister();
-        gestionLivre.persister();
-        gestionEtudiant.persister();
-        
-        return true;
+//    public boolean retourner(int idEmprunt) throws IOException {
+//        EmpruntBean e = trouverParId(idEmprunt);
+//        if (e == null || e.getDateRetourEffectif() != null) {
+//            return false;
+//        }
+//
+//        e.setDateRetourEffectif(new Date());
+//        
+//        LivreBean livre = gestionLivre.trouverParId(e.getIdLivre());
+//        if (livre != null) {
+//            livre.setDisponible(true);
+//        }
+//
+//        EtudiantBean etu = gestionEtudiant.trouverParId(e.getIdEtudiant());
+//        if (etu != null) {
+//            etu.getEmpruntsEnCours().remove((Integer) idEmprunt);
+//        }
+//
+//        if (e.isEstEnRetard()) {
+//            PenaliteBean penalite = gestionPenalite.appliquerPenaliteRetard(e, etu);
+//            if (penalite != null) {
+//                gestionPenalite.persister();
+//            }
+//        }
+//
+//        persister();
+//        gestionLivre.persister();
+//        gestionEtudiant.persister();
+//        gestionPenalite.persister();
+//
+//        return true;
+//    }
+public boolean retourner(int idEmprunt) throws IOException {
+    EmpruntBean e = trouverParId(idEmprunt);
+    if (e == null || e.getDateRetourEffectif() != null) {
+        return false;
     }
 
-    public boolean retourner(int idEmprunt) throws IOException {
-        EmpruntBean e = trouverParId(idEmprunt);
-        if (e == null || e.getDateRetourEffectif() != null) {
-            return false;
-        }
-
-        e.setDateRetourEffectif(new Date());
-        
-        LivreBean livre = gestionLivre.trouverParId(e.getIdLivre());
-        if (livre != null) {
-            livre.setDisponible(true);
-        }
-
-        EtudiantBean etu = gestionEtudiant.trouverParId(e.getIdEtudiant());
-        if (etu != null) {
-            etu.getEmpruntsEnCours().remove((Integer) idEmprunt);
-        }
-
-        if (e.isEstEnRetard()) {
-            PenaliteBean penalite = gestionPenalite.appliquerPenaliteRetard(e, etu);
-            if (penalite != null) {
-                gestionPenalite.persister();
-            }
-        }
-
-        persister();
-        gestionLivre.persister();
-        gestionEtudiant.persister();
-        gestionPenalite.persister();
-
-        return true;
+    e.setDateRetourEffectif(new Date());
+    
+    // Rendre l'exemplaire disponible
+    LivreBean livre = gestionLivre.trouverParId(e.getIdLivre());
+    if (livre != null) {
+        livre.retournerExemplaire();
     }
 
+    // Retirer de la liste de l'étudiant
+    EtudiantBean etu = gestionEtudiant.trouverParId(e.getIdEtudiant());
+    if (etu != null) {
+        etu.getEmpruntsEnCours().remove((Integer) idEmprunt);
+    }
+
+    // Vérifier le retard et appliquer pénalité si nécessaire
+    if (e.isEstEnRetard()) {
+        PenaliteBean penalite = gestionPenalite.appliquerPenaliteRetard(e, etu);
+        if (penalite != null) {
+            gestionPenalite.persister();
+        }
+    }
+
+    // Sauvegarder tout
+    persister();
+    gestionLivre.persister();
+    gestionEtudiant.persister();
+    gestionPenalite.persister();
+
+    return true;
+}
     public boolean prolongerEmprunt(int idEmprunt, int joursSupplementaires) throws IOException {
         EmpruntBean e = trouverParId(idEmprunt);
         if (e == null || e.getDateRetourEffectif() != null) {

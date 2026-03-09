@@ -1048,62 +1048,92 @@ private JButton createSimpleActionButton(String icon, String text, Color bgColor
     }
 
     // Dialogues d'ajout
-    private void afficherDialogueAjoutEtudiant() {
-        JTextField nomField = new JTextField(15);
-        JTextField prenomField = new JTextField(15);
-        JTextField emailField = new JTextField(15);
+   private void afficherDialogueAjoutEtudiant() {
+    JTextField matriculeField = new JTextField(15);
+    JTextField nomField = new JTextField(15);
+    JTextField prenomField = new JTextField(15);
+    JTextField emailField = new JTextField(15);
 
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(5, 5, 5, 5);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+    JPanel panel = new JPanel(new GridBagLayout());
+    panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+    GridBagConstraints gbc = new GridBagConstraints();
+    gbc.insets = new Insets(5, 5, 5, 5);
+    gbc.fill = GridBagConstraints.HORIZONTAL;
 
-        JLabel titleLabel = new JLabel("➕ Ajouter un nouvel étudiant");
-        titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        titleLabel.setForeground(COULEUR_PRINCIPALE);
-        gbc.gridx = 0;
-        gbc.gridy = 0;
-        gbc.gridwidth = 2;
-        panel.add(titleLabel, gbc);
+    JLabel titleLabel = new JLabel("➕ Ajouter un nouvel étudiant");
+    titleLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+    titleLabel.setForeground(COULEUR_PRINCIPALE);
+    gbc.gridx = 0;
+    gbc.gridy = 0;
+    gbc.gridwidth = 2;
+    panel.add(titleLabel, gbc);
 
-        gbc.gridy = 1;
-        gbc.gridwidth = 1;
-        gbc.gridx = 0;
-        panel.add(new JLabel("Nom:"), gbc);
-        gbc.gridx = 1;
-        panel.add(nomField, gbc);
+    // Matricule
+    gbc.gridy = 1;
+    gbc.gridwidth = 1;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Matricule:"), gbc);
+    gbc.gridx = 1;
+    panel.add(matriculeField, gbc);
 
-        gbc.gridy = 2;
-        gbc.gridx = 0;
-        panel.add(new JLabel("Prénom:"), gbc);
-        gbc.gridx = 1;
-        panel.add(prenomField, gbc);
+    // Nom
+    gbc.gridy = 2;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Nom:"), gbc);
+    gbc.gridx = 1;
+    panel.add(nomField, gbc);
 
-        gbc.gridy = 3;
-        gbc.gridx = 0;
-        panel.add(new JLabel("Email:"), gbc);
-        gbc.gridx = 1;
-        panel.add(emailField, gbc);
+    // Prénom
+    gbc.gridy = 3;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Prénom:"), gbc);
+    gbc.gridx = 1;
+    panel.add(prenomField, gbc);
 
-        int result = JOptionPane.showConfirmDialog(this, panel, 
-            "Nouvel étudiant", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+    // Email
+    gbc.gridy = 4;
+    gbc.gridx = 0;
+    panel.add(new JLabel("Email:"), gbc);
+    gbc.gridx = 1;
+    panel.add(emailField, gbc);
+
+    int result = JOptionPane.showConfirmDialog(this, panel, 
+        "Nouvel étudiant", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        
+    if (result == JOptionPane.OK_OPTION) {
+        String matricule = matriculeField.getText().trim();
+        String nom = nomField.getText().trim();
+        String prenom = prenomField.getText().trim();
+        String email = emailField.getText().trim();
+        
+        if (matricule.isEmpty() || nom.isEmpty() || prenom.isEmpty() || email.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                "Tous les champs doivent être remplis.", 
+                "Erreur", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        
+        try {
+            // Vérifier si le matricule existe déjà
+            if (parent.getGestionEtudiant().matriculeExiste(matricule)) {
+                JOptionPane.showMessageDialog(this, 
+                    "Ce matricule existe déjà. Veuillez en choisir un autre.", 
+                    "Erreur", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
             
-        if (result == JOptionPane.OK_OPTION) {
-            try {
-                parent.getGestionEtudiant().ajouterEtudiant(
-                    nomField.getText().trim(),
-                    prenomField.getText().trim(),
-                    emailField.getText().trim()
-                );
+            boolean ajoute = parent.getGestionEtudiant().ajouterEtudiant(matricule, nom, prenom, email);
+            if (ajoute) {
                 rafraichirDonnees();
                 showToast("Étudiant ajouté avec succès !", COULEUR_SUCCES);
-            } catch (IOException ex) {
-                showToast("Erreur: " + ex.getMessage(), COULEUR_DANGER);
+            } else {
+                showToast("Erreur lors de l'ajout de l'étudiant.", COULEUR_DANGER);
             }
+        } catch (IOException ex) {
+            showToast("Erreur: " + ex.getMessage(), COULEUR_DANGER);
         }
     }
-
+}
     private void afficherDialogueAjoutLivre() {
         JTextField titreField = new JTextField(15);
         JTextField auteurField = new JTextField(15);

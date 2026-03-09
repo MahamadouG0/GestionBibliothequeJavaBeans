@@ -306,64 +306,113 @@ public class BibliothequeConsole {
 
     // ==================== METHODES POUR LES ETUDIANTS ====================
 
+   
     private static void ajouterEtudiant() {
-        System.out.println("\nAJOUTER UN ETUDIANT");
-        System.out.println("══════════════════════");
-        
-        System.out.print("Nom: ");
-        String nom = scanner.nextLine();
-        System.out.print("Prenom: ");
-        String prenom = scanner.nextLine();
-        System.out.print("Email: ");
-        String email = scanner.nextLine();
-        
-        try {
-            gestionEtudiant.ajouterEtudiant(nom, prenom, email);
-            System.out.println("Etudiant ajoute avec succes !");
-        } catch (IOException e) {
-            System.err.println("Erreur: " + e.getMessage());
-        }
+    System.out.println("\nAJOUTER UN ETUDIANT");
+    System.out.println("══════════════════════");
+    
+    System.out.print("Matricule: ");
+    String matricule = scanner.nextLine();
+    
+    if (gestionEtudiant.matriculeExiste(matricule)) {
+        System.out.println("❌ Ce matricule existe deja !");
+        return;
     }
-
+    
+    System.out.print("Nom: ");
+    String nom = scanner.nextLine();
+    System.out.print("Prenom: ");
+    String prenom = scanner.nextLine();
+    System.out.print("Email: ");
+    String email = scanner.nextLine();
+    
+    try {
+        boolean ajoute = gestionEtudiant.ajouterEtudiant(matricule, nom, prenom, email);
+        if (ajoute) {
+            System.out.println("✅ Etudiant ajoute avec succes !");
+        } else {
+            System.out.println("❌ Erreur lors de l'ajout de l'etudiant.");
+        }
+    } catch (IOException e) {
+        System.err.println("❌ Erreur: " + e.getMessage());
+    }
+}
     private static void listerEtudiants() {
-        List<EtudiantBean> etudiants = gestionEtudiant.getListe();
-        
-        if (etudiants.isEmpty()) {
-            System.out.println("\nAucun etudiant enregistre.");
-            return;
-        }
-        
-        System.out.println("\nLISTE DES ETUDIANTS");
-        System.out.println("══════════════════════");
-        System.out.printf("%-5s %-15s %-15s %-25s %-10s%n", "ID", "Nom", "Prenom", "Email", "Emprunts");
-        System.out.println("───── ─────────────── ─────────────── ───────────────────────── ──────────");
-        
-        for (EtudiantBean e : etudiants) {
-            System.out.printf("%-5d %-15s %-15s %-25s %-10d%n",
-                e.getId(), e.getNom(), e.getPrenom(), e.getEmail(), e.getEmpruntsEnCours().size());
-        }
+    List<EtudiantBean> etudiants = gestionEtudiant.getListe();
+    
+    if (etudiants.isEmpty()) {
+        System.out.println("\n📭 Aucun etudiant enregistre.");
+        return;
     }
+    
+    System.out.println("\n📋 LISTE DES ETUDIANTS");
+    System.out.println("══════════════════════");
+    System.out.printf("%-5s %-15s %-15s %-15s %-25s %-10s%n", 
+        "ID", "Matricule", "Nom", "Prenom", "Email", "Emprunts");
+    System.out.println("───── ─────────────── ─────────────── ─────────────── ───────────────────────── ──────────");
+    
+    // Trier par matricule
+    etudiants.sort((e1, e2) -> e1.getMatricule().compareTo(e2.getMatricule()));
+    
+    for (EtudiantBean e : etudiants) {
+        System.out.printf("%-5d %-15s %-15s %-15s %-25s %-10d%n",
+            e.getId(), 
+            e.getMatricule(),
+            e.getNom(), 
+            e.getPrenom(), 
+            e.getEmail(), 
+            e.getEmpruntsEnCours().size());
+    }
+}
 
     private static void rechercherEtudiant() {
-        System.out.print("\nID de l'etudiant: ");
+    System.out.println("\nRECHERCHER UN ETUDIANT");
+    System.out.println("═══════════════════════");
+    System.out.println("1. Rechercher par ID");
+    System.out.println("2. Rechercher par Matricule");
+    System.out.print("Choix: ");
+    
+    int choix = lireEntier();
+    
+    if (choix == 1) {
+        System.out.print("ID de l'etudiant: ");
         int id = lireEntier();
         
         EtudiantBean etu = gestionEtudiant.trouverParId(id);
         if (etu == null) {
-            System.out.println("Etudiant non trouve !");
+            System.out.println("❌ Etudiant non trouve !");
             return;
         }
+        afficherDetailsEtudiant(etu);
         
-        System.out.println("\nDETAILS DE L'ETUDIANT");
-        System.out.println("════════════════════════");
-        System.out.println("ID: " + etu.getId());
-        System.out.println("Nom: " + etu.getNom());
-        System.out.println("Prenom: " + etu.getPrenom());
-        System.out.println("Email: " + etu.getEmail());
-        System.out.println("Emprunts en cours: " + etu.getEmpruntsEnCours().size());
-        System.out.println("Penalise: " + (gestionPenalite.estPenalise(etu.getId()) ? "Oui" : "Non"));
+    } else if (choix == 2) {
+        System.out.print("Matricule de l'etudiant: ");
+        String matricule = scanner.nextLine();
+        
+        EtudiantBean etu = gestionEtudiant.trouverParMatricule(matricule);
+        if (etu == null) {
+            System.out.println("❌ Etudiant non trouve !");
+            return;
+        }
+        afficherDetailsEtudiant(etu);
+        
+    } else {
+        System.out.println("❌ Choix invalide !");
     }
+}
 
+    
+    private static void afficherDetailsEtudiant(EtudiantBean etu) {
+    System.out.println("\n📋 DETAILS DE L'ETUDIANT");
+    System.out.println("════════════════════════");
+    System.out.println("ID: " + etu.getId());
+    System.out.println("Matricule: " + etu.getMatricule());
+    System.out.println("Nom: " + etu.getNom());
+    System.out.println("Prenom: " + etu.getPrenom());
+    System.out.println("Email: " + etu.getEmail());
+    System.out.println("Emprunts en cours: " + etu.getEmpruntsEnCours().size());
+    System.out.println("Penalise: " + (gestionPenalite.estPenalise(etu.getId()) ? "Oui" : "Non"));
+}
     private static void modifierEtudiant() {
         System.out.print("\nID de l'etudiant a modifier: ");
         int id = lireEntier();
