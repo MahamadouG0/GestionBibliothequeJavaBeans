@@ -50,6 +50,9 @@ public class DashboardPanel extends JPanel {
         initUI();
         startAutoRefresh();
         rafraichirDonnees();
+
+        // Rafraîchissement initial
+        rafraichirDonnees();
     }
 
     private void initUI() {
@@ -88,8 +91,18 @@ public class DashboardPanel extends JPanel {
         tabbedPane.addTab("⚡ Actions", createQuickActionsPanel());
 
         add(tabbedPane, BorderLayout.SOUTH);
-    }
+        
 
+    }
+private void startAutoRefresh() {
+    // Timer pour l'horloge (chaque seconde)
+    Timer clockTimer = new Timer(1000, e -> mettreAJourDate());
+    clockTimer.start();
+
+    // Timer pour les données (toutes les 30 secondes)
+    refreshTimer = new Timer(30000, e -> rafraichirDonnees());
+    refreshTimer.start();
+}
     private JPanel createHeader() {
         JPanel header = new JPanel(new BorderLayout(10, 0));
         header.setOpaque(false);
@@ -147,58 +160,45 @@ public class DashboardPanel extends JPanel {
         timeLabel.setText(timeFormat.format(now));
     }
 
-    private JPanel createStatsGrid() {
-        JPanel grid = new JPanel(new GridLayout(2, 3, 15, 15));
-        grid.setOpaque(false);
-        statCards.clear();
+private JPanel createStatsGrid() {
+    JPanel grid = new JPanel(new GridLayout(2, 3, 15, 15));
+    grid.setOpaque(false);
+    statCards.clear();
 
-        int nbEtudiants = parent.getGestionEtudiant().getListe().size();
-        int nbLivres = parent.getGestionLivre().getListe().size();
-        long nbEmpruntsEnCours = parent.getGestionEmprunt().getListe().stream()
-            .filter(e -> e.getDateRetourEffectif() == null).count();
-        long nbRetards = parent.getGestionEmprunt().getEmpruntsEnRetard().size();
-        long nbPenalitesActives = parent.getGestionPenalite().getStatistiques().actives;
-        long nbLivresDisponibles = parent.getGestionLivre().getListe().stream()
-            .filter(LivreBean::isDisponible).count();
+    // Récupérer les statistiques à jour
+    StatistiqueBean stats = parent.getGestionStatistique().calculerStatistiques();
+    
+    int nbEtudiants = stats.getTotalEtudiants();
+    int nbLivres = stats.getTotalLivres();
+    long nbEmpruntsEnCours = stats.getTotalEmpruntsEnCours();
+    long nbRetards = stats.getEmpruntsEnRetard();
+    long nbPenalitesActives = stats.getTotalPenalitesActives();
+    long nbLivresDisponibles = stats.getLivresDisponibles();
 
-        statCards.add(createStatCard("👥 Étudiants", nbEtudiants, COULEUR_PRINCIPALE, 
-            "Inscrits", "Voir la liste des étudiants", this::afficherListeEtudiants));
-        
-        statCards.add(createStatCard("📚 Livres", nbLivres, COULEUR_VIOLET, 
-            "Dans la bibliothèque", "Voir le catalogue", this::afficherListeLivres));
-        
-//        statCards.add(createStatCard("📋 Emprunts", nbEmpruntsEnCours, COULEUR_SUCCES, 
-//            "En cours", "Gérer les emprunts", null));
-////                "Dans la bibliothèque", "Voir le catalogue", this::afficherListeEmprunts));
-//        
-//        statCards.add(createStatCard("⚠️ Retards", nbRetards, COULEUR_DANGER, 
-//            "À traiter", "Voir les retards", null));
-//        
-//        statCards.add(createStatCard("⛔ Pénalités", nbPenalitesActives, COULEUR_ATTENTION, 
-//            "Actives", "Gérer les pénalités", null));
-//        
-//        statCards.add(createStatCard("✅ Disponibles", nbLivresDisponibles, COULEUR_TURQUOISE, 
-//            "Livres", "Livres disponibles", null));
-// Remplacer les lignes avec "null" par ces nouvelles actions :
+    statCards.add(createStatCard("👥 Étudiants", nbEtudiants, COULEUR_PRINCIPALE, 
+        "Inscrits", "Voir la liste des étudiants", this::afficherListeEtudiants));
+    
+    statCards.add(createStatCard("📚 Livres", nbLivres, COULEUR_VIOLET, 
+        "Dans la bibliothèque", "Voir le catalogue", this::afficherListeLivres));
+    
+    statCards.add(createStatCard("📋 Emprunts", nbEmpruntsEnCours, COULEUR_SUCCES, 
+        "En cours", "Voir tous les emprunts", this::afficherListeEmprunts));
 
-statCards.add(createStatCard("📋 Emprunts", nbEmpruntsEnCours, COULEUR_SUCCES, 
-    "En cours", "Voir tous les emprunts", this::afficherListeEmprunts));
+    statCards.add(createStatCard("⚠️ Retards", nbRetards, COULEUR_DANGER, 
+        "À traiter", "Voir les retards", this::afficherListeRetards));
 
-statCards.add(createStatCard("⚠️ Retards", nbRetards, COULEUR_DANGER, 
-    "À traiter", "Voir les retards", this::afficherListeRetards));
+    statCards.add(createStatCard("⛔ Pénalités", nbPenalitesActives, COULEUR_ATTENTION, 
+        "Actives", "Voir les pénalités", this::afficherListePenalites));
 
-statCards.add(createStatCard("⛔ Pénalités", nbPenalitesActives, COULEUR_ATTENTION, 
-    "Actives", "Voir les pénalités", this::afficherListePenalites));
+    statCards.add(createStatCard("✅ Disponibles", nbLivresDisponibles, COULEUR_TURQUOISE, 
+        "Livres", "Livres disponibles", this::afficherListeDisponibles));
 
-statCards.add(createStatCard("✅ Disponibles", nbLivresDisponibles, COULEUR_TURQUOISE, 
-    "Livres", "Livres disponibles", this::afficherListeDisponibles));
-
-        for (StatCard card : statCards) {
-            grid.add(card);
-        }
-
-        return grid;
+    for (StatCard card : statCards) {
+        grid.add(card);
     }
+
+    return grid;
+}
 
     private StatCard createStatCard(String titre, long valeur, Color couleur, 
                                     String sousTitre, String tooltip, Runnable action) {
@@ -1961,82 +1961,94 @@ private void mettreAJourActionsRapides() {
     // Cette méthode peut être appelée pour rafraîchir le panneau des actions rapides
     // si vous voulez ajouter des boutons supplémentaires
 }
-    private void startAutoRefresh() {
-        Timer clockTimer = new Timer(1000, e -> mettreAJourDate());
-        clockTimer.start();
+/**
+ * Démarre les timers pour l'actualisation automatique
+ */
+//private void startAutoRefresh() {
+//    // Timer pour l'horloge (chaque seconde)
+//    Timer clockTimer = new Timer(1000, e -> mettreAJourDate());
+//    clockTimer.start();
+//
+//    // Timer pour les données (toutes les 30 secondes)
+//    refreshTimer = new Timer(30000, e -> rafraichirDonnees());
+//    refreshTimer.start();
+//}
 
-        refreshTimer = new Timer(30000, e -> rafraichirDonnees());
-        refreshTimer.start();
+/**
+ * Rafraîchit toutes les données du tableau de bord
+ */
+private void rafraichirDonnees() {
+    // Récupérer les statistiques à jour
+    StatistiqueBean stats = parent.getGestionStatistique().calculerStatistiques();
+    
+    int nbEtudiants = stats.getTotalEtudiants();
+    int nbLivres = stats.getTotalLivres();
+    long nbEmpruntsEnCours = stats.getTotalEmpruntsEnCours();
+    long nbRetards = stats.getEmpruntsEnRetard();
+    long nbPenalitesActives = stats.getTotalPenalitesActives();
+    long nbLivresDisponibles = stats.getLivresDisponibles();
+
+    if (statCards.size() >= 6) {
+        statCards.get(0).updateValue(nbEtudiants);
+        statCards.get(1).updateValue(nbLivres);
+        statCards.get(2).updateValue(nbEmpruntsEnCours);
+        statCards.get(3).updateValue(nbRetards);
+        statCards.get(4).updateValue(nbPenalitesActives);
+        statCards.get(5).updateValue(nbLivresDisponibles);
     }
 
-    private void rafraichirDonnees() {
-        int nbEtudiants = parent.getGestionEtudiant().getListe().size();
-        int nbLivres = parent.getGestionLivre().getListe().size();
-        long nbEmpruntsEnCours = parent.getGestionEmprunt().getListe().stream()
-            .filter(e -> e.getDateRetourEffectif() == null).count();
-        long nbRetards = parent.getGestionEmprunt().getEmpruntsEnRetard().size();
-        long nbPenalitesActives = parent.getGestionPenalite().getStatistiques().actives;
-        long nbLivresDisponibles = parent.getGestionLivre().getListe().stream()
-            .filter(LivreBean::isDisponible).count();
+    mettreAJourAlertes();
+    revalidate();
+    repaint();
+}
 
-        if (statCards.size() >= 6) {
-            statCards.get(0).updateValue(nbEtudiants);
-            statCards.get(1).updateValue(nbLivres);
-            statCards.get(2).updateValue(nbEmpruntsEnCours);
-            statCards.get(3).updateValue(nbRetards);
-            statCards.get(4).updateValue(nbPenalitesActives);
-            statCards.get(5).updateValue(nbLivresDisponibles);
-        }
+/**
+ * Met à jour la liste des alertes
+ */
+private void mettreAJourAlertes() {
+    if (alertPanel == null) return;
 
-        mettreAJourAlertes();
-        revalidate();
-        repaint();
-    }
+    JPanel alertList = (JPanel) ((JScrollPane) alertPanel.getComponent(1)).getViewport().getView();
+    alertList.removeAll();
 
-    private void mettreAJourAlertes() {
-        if (alertPanel == null) return;
+    List<EmpruntBean> retards = parent.getGestionEmprunt().getEmpruntsEnRetard();
+    List<PenaliteBean> penalites = parent.getGestionPenalite().getListe().stream()
+        .filter(PenaliteBean::estEnCours)
+        .limit(5)
+        .collect(Collectors.toList());
 
-        JPanel alertList = (JPanel) ((JScrollPane) alertPanel.getComponent(1)).getViewport().getView();
-        alertList.removeAll();
-
-        List<EmpruntBean> retards = parent.getGestionEmprunt().getEmpruntsEnRetard();
-        List<PenaliteBean> penalites = parent.getGestionPenalite().getListe().stream()
-            .filter(PenaliteBean::estEnCours)
-            .limit(5)
-            .collect(Collectors.toList());
-
-        if (retards.isEmpty() && penalites.isEmpty()) {
-            JLabel noAlert = new JLabel("✅ Aucune alerte pour le moment");
-            noAlert.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-            noAlert.setForeground(COULEUR_SUCCES);
-            noAlert.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
-            alertList.add(noAlert);
-        } else {
-            for (EmpruntBean e : retards.stream().limit(3).collect(Collectors.toList())) {
-                EtudiantBean etu = parent.getGestionEtudiant().trouverParId(e.getIdEtudiant());
-                if (etu != null) {
-                    alertList.add(createAlertItem(
-                        "⚠️ Retard",
-                        etu.getPrenom() + " - " + e.getJoursRetard() + "j",
-                        COULEUR_DANGER
-                    ));
-                }
+    if (retards.isEmpty() && penalites.isEmpty()) {
+        JLabel noAlert = new JLabel("✅ Aucune alerte pour le moment");
+        noAlert.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        noAlert.setForeground(COULEUR_SUCCES);
+        noAlert.setBorder(BorderFactory.createEmptyBorder(10, 0, 10, 0));
+        alertList.add(noAlert);
+    } else {
+        for (EmpruntBean e : retards.stream().limit(3).collect(Collectors.toList())) {
+            EtudiantBean etu = parent.getGestionEtudiant().trouverParId(e.getIdEtudiant());
+            if (etu != null) {
+                alertList.add(createAlertItem(
+                    "⚠️ Retard",
+                    etu.getPrenom() + " - " + e.getJoursRetard() + "j",
+                    COULEUR_DANGER
+                ));
             }
-            for (PenaliteBean p : penalites) {
-                EtudiantBean etu = parent.getGestionEtudiant().trouverParId(p.getIdEtudiant());
-                if (etu != null) {
-                    alertList.add(createAlertItem(
-                        "⛔ Pénalité",
-                        etu.getPrenom() + " - " + p.getJoursRestants() + "j restants",
-                        COULEUR_ATTENTION
-                    ));
-                }
+        }
+        for (PenaliteBean p : penalites) {
+            EtudiantBean etu = parent.getGestionEtudiant().trouverParId(p.getIdEtudiant());
+            if (etu != null) {
+                alertList.add(createAlertItem(
+                    "⛔ Pénalité",
+                    etu.getPrenom() + " - " + p.getJoursRestants() + "j restants",
+                    COULEUR_ATTENTION
+                ));
             }
         }
-
-        alertList.revalidate();
-        alertList.repaint();
     }
+
+    alertList.revalidate();
+    alertList.repaint();
+}
 
     private JPanel createAlertItem(String titre, String detail, Color couleur) {
         JPanel item = new JPanel(new BorderLayout(10, 0));

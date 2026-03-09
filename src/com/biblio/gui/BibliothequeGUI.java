@@ -1,11 +1,14 @@
 package com.biblio.gui;
 
 import com.biblio.auth.AuthentificationManager;
+import com.biblio.beans.StatistiqueBean;
 import com.biblio.gestion.*;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 import java.awt.*;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.IOException;
 
 public class BibliothequeGUI extends JFrame {
@@ -137,67 +140,144 @@ public boolean aRoleBibliothecaire() {
         return header;
     }
 
-    private JPanel createSidebar() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(COULEUR_SECONDAIRE);
-        panel.setPreferredSize(new Dimension(250, getHeight()));
-        panel.setBorder(new EmptyBorder(20, 10, 20, 10));
+  private JPanel createSidebar() {
+    JPanel sidebar = new JPanel();
+    sidebar.setLayout(new BoxLayout(sidebar, BoxLayout.Y_AXIS));
+    sidebar.setBackground(new Color(30, 30, 35)); // Fond sombre élégant
+    sidebar.setPreferredSize(new Dimension(260, getHeight()));
+    sidebar.setBorder(BorderFactory.createEmptyBorder(20, 0, 20, 0));
 
-        // Logo / Titre
-        JLabel logoLabel = new JLabel("📚 MENU");
-        logoLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        logoLabel.setForeground(COULEUR_TEXTE_SUR_FONCE);
-        logoLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
-        panel.add(logoLabel);
-        panel.add(Box.createRigidArea(new Dimension(0, 20)));
+    // Logo / En-tête de la sidebar
+    JPanel logoPanel = new JPanel();
+    logoPanel.setLayout(new BoxLayout(logoPanel, BoxLayout.Y_AXIS));
+    logoPanel.setBackground(new Color(30, 30, 35));
+    logoPanel.setBorder(BorderFactory.createEmptyBorder(0, 15, 25, 15));
+    
+    JLabel logoIcon = new JLabel("📚");
+    logoIcon.setFont(new Font("Segoe UI", Font.PLAIN, 40));
+    logoIcon.setForeground(new Color(255, 255, 255));
+    logoIcon.setAlignmentX(Component.CENTER_ALIGNMENT);
+    logoPanel.add(logoIcon);
+    
+    JLabel logoText = new JLabel("BIBLIOTHÈQUE");
+    logoText.setFont(new Font("Segoe UI", Font.BOLD, 14));
+    logoText.setForeground(new Color(180, 180, 180));
+    logoText.setAlignmentX(Component.CENTER_ALIGNMENT);
+    logoPanel.add(logoText);
+    
+    sidebar.add(logoPanel);
+    
+    // Séparateur élégant
+    sidebar.add(createSidebarSeparator());
+    
+    // Menu items avec icônes et titres
+    Object[][] menuItems = {
+        {"🏠", "Tableau de Bord", new Color(52, 152, 219), "accueil"},
+        {"👥", "Étudiants", new Color(231, 76, 60), "étudiants"},
+        {"📕", "Livres", new Color(155, 89, 182), "livres"},
+        {"📋", "Emprunts", new Color(46, 204, 113), "emprunts"},
+        {"⚠️", "Pénalités", new Color(241, 196, 15), "pénalités"},
+        {"⭐", "Recommandations", new Color(26, 188, 156), "recommandations"},
+        {"📊", "Statistiques", new Color(52, 152, 219), "statistiques"}
+    };
 
-        // Items du menu avec couleurs d'accentuation
-//        String[][] items = {
-//            {"👥", "Étudiants", "#3498db"},
-//            {"📕", "Livres", "#2ecc71"},
-//            {"📋", "Emprunts", "#f39c12"},
-//            {"⚠️", "Pénalités", "#e74c3c"},
-//            {"⭐", "Recommandations", "#9b59b6"},
-//            {"📊", "Statistiques", "#1abc9c"}
-//        };
-        String[][] items = {
-            {"🏠", "Accueil", "#3498db"},
-            {"👥", "Étudiants", "#e74c3c"},
-            {"📕", "Livres", "#2ecc71"},
-            {"📋", "Emprunts", "#f39c12"},
-            {"⚠️", "Pénalités", "#e67e22"},
-            {"⭐", "Recommandations", "#9b59b6"},
-            {"📊", "Statistiques", "#1abc9c"}
-        };
-        for (String[] item : items) {
-            JButton btn = createMenuButton(item[0] + "  " + item[1], Color.decode(item[2]));
-            final String panelName = item[1].toLowerCase();
-            btn.addActionListener(e -> {
-                cardLayout.show(contentPanel, panelName);
-                updateSidebarSelection(btn);
-            });
-            panel.add(btn);
-            panel.add(Box.createRigidArea(new Dimension(0, 5)));
-        }
+    for (Object[] item : menuItems) {
+        String icon = (String) item[0];
+        String text = (String) item[1];
+        Color color = (Color) item[2];
+        final String panelName = (String) item[3];
 
-        panel.add(Box.createVerticalGlue());
+        JButton menuButton = createModernSidebarButton(icon, text, color);
 
-        // Bouton Quitter
-        JButton quitBtn = createMenuButton("❌  Quitter", COULEUR_DANGER);
-        quitBtn.addActionListener(e -> {
-            int confirm = JOptionPane.showConfirmDialog(this, 
-                "Voulez-vous vraiment quitter ?", 
-                "Confirmation", 
-                JOptionPane.YES_NO_OPTION);
-            if (confirm == JOptionPane.YES_OPTION) {
-                System.exit(0);
-            }
+        menuButton.addActionListener(e -> {
+            cardLayout.show(contentPanel, panelName);
+            updateSidebarSelection(menuButton);
         });
-        panel.add(quitBtn);
 
-        return panel;
+        sidebar.add(menuButton);
+        sidebar.add(Box.createRigidArea(new Dimension(0, 5)));
     }
+
+    sidebar.add(Box.createVerticalGlue());
+
+    // Séparateur avant la section utilisateur
+    sidebar.add(createSidebarSeparator());
+
+    // Profil utilisateur
+    JPanel userPanel = createUserProfilePanel();
+    sidebar.add(userPanel);
+    
+    // Bouton de déconnexion / quitter
+//    JButton logoutBtn = createModernSidebarButton("🚪", "Quitter", "#e74c3c");
+JButton logoutBtn = createModernSidebarButton("🚪", "Quitter", new Color(231, 76, 60));
+    logoutBtn.addActionListener(e -> {
+        int confirm = JOptionPane.showConfirmDialog(this, 
+            "Voulez-vous vraiment quitter ?", 
+            "Confirmation", 
+            JOptionPane.YES_NO_OPTION);
+        if (confirm == JOptionPane.YES_OPTION) {
+            System.exit(0);
+        }
+    });
+    sidebar.add(logoutBtn);
+
+    return sidebar;
+}
+  
+  /**
+ * Crée un bouton de sidebar moderne
+ */
+private JButton createModernSidebarButton(String icon, String text, Color accentColor) {
+    // Formatage HTML pour un affichage élégant
+    String buttonText = String.format(
+        "<html><div style='display: flex; align-items: center; padding: 8px 15px;'>" +
+        "<span style='font-size: 18px; margin-right: 12px; color: %s;'>%s</span>" +
+        "<span style='font-size: 13px; font-weight: 500; color: #ECF0F1;'>%s</span>" +
+        "</div></html>",
+        colorToHex(accentColor), icon, text
+    );
+
+    JButton btn = new JButton(buttonText);
+    btn.setMaximumSize(new Dimension(Integer.MAX_VALUE, 45));
+    btn.setBackground(new Color(30, 30, 35));
+    btn.setForeground(Color.WHITE);
+    btn.setFocusPainted(false);
+    btn.setBorderPainted(false);
+    btn.setHorizontalAlignment(SwingConstants.LEFT);
+    btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
+    
+    // Bordure gauche colorée (cachée par défaut)
+    btn.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, new Color(30, 30, 35)));
+    
+    // Stocker la couleur d'accent pour le hover
+    btn.putClientProperty("accentColor", accentColor);
+    
+    // Effet de survol élégant
+    btn.addMouseListener(new MouseAdapter() {
+        @Override
+        public void mouseEntered(MouseEvent e) {
+            btn.setBackground(new Color(40, 40, 45));
+            btn.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, accentColor));
+        }
+        
+        @Override
+        public void mouseExited(MouseEvent e) {
+            if (!isButtonSelected(btn)) {
+                btn.setBackground(new Color(30, 30, 35));
+                btn.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, new Color(30, 30, 35)));
+            }
+        }
+    });
+    
+    return btn;
+}
+/**
+ * Vérifie si un bouton est sélectionné
+ */
+private boolean isButtonSelected(JButton button) {
+    // Compare la couleur de fond au lieu de la bordure
+    return button.getBackground().equals(new Color(40, 40, 45));
+}
 
     private JButton createMenuButton(String text, Color bgColor) {
         JButton btn = new JButton(text);
@@ -223,46 +303,104 @@ public boolean aRoleBibliothecaire() {
         return btn;
     }
 
-    private void updateSidebarSelection(JButton selectedBtn) {
-        for (Component comp : sidebar.getComponents()) {
-            if (comp instanceof JButton) {
-                JButton btn = (JButton) comp;
-                if (btn == selectedBtn) {
-                    btn.setBackground(btn.getBackground().darker());
-                } else {
-                    // Réinitialiser la couleur (conservée dans le client property)
-                    Color originalColor = (Color) btn.getClientProperty("originalColor");
-                    if (originalColor != null) {
-                        btn.setBackground(originalColor);
-                    }
+ private void updateSidebarSelection(JButton selectedBtn) {
+    for (Component comp : sidebar.getComponents()) {
+        if (comp instanceof JButton) {
+            JButton btn = (JButton) comp;
+            if (btn == selectedBtn) {
+                btn.setBackground(new Color(40, 40, 45));
+                Color accentColor = (Color) btn.getClientProperty("accentColor");
+                if (accentColor != null) {
+                    btn.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, accentColor));
                 }
+            } else {
+                btn.setBackground(new Color(30, 30, 35));
+                btn.setBorder(BorderFactory.createMatteBorder(0, 3, 0, 0, new Color(30, 30, 35)));
             }
         }
     }
+}
+ 
+ 
+  /**
+ * Crée un séparateur élégant pour la sidebar
+ */
+private JPanel createSidebarSeparator() {
+    JPanel separatorPanel = new JPanel(new BorderLayout());
+    separatorPanel.setBackground(new Color(30, 30, 35));
+    separatorPanel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+    
+    JSeparator separator = new JSeparator();
+    separator.setForeground(new Color(60, 60, 65));
+    separator.setBackground(new Color(60, 60, 65));
+    
+    separatorPanel.add(separator, BorderLayout.CENTER);
+    return separatorPanel;
+}
 
-    private JPanel createStatusBar() {
-        JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        statusBar.setBackground(COULEUR_SECONDAIRE.darker());
-        statusBar.setPreferredSize(new Dimension(getWidth(), 25));
+/**
+ * Crée le panneau de profil utilisateur
+ */
+private JPanel createUserProfilePanel() {
+    JPanel panel = new JPanel();
+    panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+    panel.setBackground(new Color(30, 30, 35));
+    panel.setBorder(BorderFactory.createEmptyBorder(10, 15, 10, 15));
+    
+    // Avatar
+    JLabel avatarLabel = new JLabel("👤");
+    avatarLabel.setFont(new Font("Segoe UI", Font.PLAIN, 30));
+    avatarLabel.setForeground(new Color(200, 200, 200));
+    avatarLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+    panel.add(avatarLabel);
+    
+    // Nom d'utilisateur
+    JLabel nameLabel = new JLabel("Administrateur");
+    nameLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+    nameLabel.setForeground(Color.WHITE);
+    nameLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+    panel.add(nameLabel);
+    
+    // Email
+    JLabel emailLabel = new JLabel("admin@bibliotheque.fr");
+    emailLabel.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+    emailLabel.setForeground(new Color(150, 150, 150));
+    emailLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+    panel.add(emailLabel);
+    
+    return panel;
+}
 
-        JLabel statusLabel = new JLabel("✓ Système prêt | " + 
-            gestionEtudiant.getListe().size() + " étudiants | " +
-            gestionLivre.getListe().size() + " livres");
-        statusLabel.setForeground(COULEUR_TEXTE_SUR_FONCE);
-        statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+/**
+ * Convertit une couleur en code hexadécimal
+ */
+private String colorToHex(Color color) {
+    return String.format("#%02x%02x%02x", color.getRed(), color.getGreen(), color.getBlue());
+}
 
-        statusBar.add(statusLabel);
-        return statusBar;
-    }
+private JPanel createStatusBar() {
+    JPanel statusBar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+    statusBar.setBackground(COULEUR_SECONDAIRE.darker());
+    statusBar.setPreferredSize(new Dimension(getWidth(), 25));
 
-//    private void createContentPanels() {
-//        contentPanel.add(new EtudiantPanel(this), "étudiants");
-//        contentPanel.add(new LivrePanel(this), "livres");
-//        contentPanel.add(new EmpruntPanel(this), "emprunts");
-//        contentPanel.add(new PenalitePanel(this), "pénalités");
-//        contentPanel.add(new RecommandationPanel(this), "recommandations");
-//        contentPanel.add(new StatistiquePanel(this), "statistiques");
-//    }
+    // Récupérer les statistiques à jour
+    StatistiqueBean stats = gestionStatistique.calculerStatistiques();
+    
+    JLabel statusLabel = new JLabel(
+        "✓ Système prêt | " + 
+        stats.getTotalEtudiants() + " étudiants | " +
+        stats.getTotalLivres() + " livres | " +
+        stats.getTotalEmpruntsEnCours() + " emprunts en cours | " +
+        stats.getEmpruntsEnRetard() + " retards"
+    );
+    statusLabel.setForeground(COULEUR_TEXTE_SUR_FONCE);
+    statusLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+
+    statusBar.add(statusLabel);
+    return statusBar;
+}
+
+
     private void createContentPanels() {
     contentPanel.add(new DashboardPanel(this), "accueil");
     contentPanel.add(new EtudiantPanel(this), "étudiants");
