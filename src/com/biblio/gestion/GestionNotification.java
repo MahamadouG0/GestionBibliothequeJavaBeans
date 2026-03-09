@@ -4,7 +4,6 @@ import com.biblio.beans.EtudiantBean;
 import com.biblio.beans.LivreBean;
 import com.biblio.beans.EmpruntBean;
 import com.biblio.beans.PenaliteBean;
-import com.biblio.beans.ReservationBean;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -26,6 +25,44 @@ public class GestionNotification {
         this.gestionEtudiant = ge;
         this.gestionLivre = gl;
         this.historiqueNotifications = new ArrayList<>();
+    }
+
+    public void verifierEtEnvoyerRappels(GestionEmprunt gestionEmprunt, GestionPenalite gestionPenalite) {
+        // Récupérer les emprunts en retard
+        List<EmpruntBean> retards = gestionEmprunt.getEmpruntsEnRetard();
+        
+        for (EmpruntBean e : retards) {
+            notifierRetard(e);
+        }
+        
+        // Vérifier les pénalités qui se terminent bientôt
+        for (PenaliteBean p : gestionPenalite.getListe()) {
+            if (p.estEnCours()) {
+                long joursRestants = p.getJoursRestants();
+                if (joursRestants == 1) {
+                    EtudiantBean etu = gestionEtudiant.trouverParId(p.getIdEtudiant());
+                    if (etu != null) {
+                        String message = "Votre pénalité se termine demain. Vous pourrez à nouveau emprunter.";
+                        envoyerNotification(etu, TypeNotification.FIN_PENALITE, message);
+                    }
+                }
+            }
+        }
+        
+        System.out.println("🔔 Rappels envoyés : " + retards.size() + " retard(s) notifié(s)");
+    }
+
+    public void afficherHistorique() {
+        if (historiqueNotifications.isEmpty()) {
+            System.out.println("📭 Aucune notification dans l'historique.");
+            return;
+        }
+        
+        System.out.println("\n📋 HISTORIQUE DES NOTIFICATIONS");
+        System.out.println("════════════════════════════════");
+        for (String notif : historiqueNotifications) {
+            System.out.println(notif);
+        }
     }
 
     public void notifierRetard(EmpruntBean emprunt) {
@@ -75,40 +112,6 @@ public class GestionNotification {
         envoyerNotification(etu, TypeNotification.PENALITE_APPLIQUEE, message);
     }
 
-    public void notifierDisponibiliteReservation(ReservationBean reservation) {
-        EtudiantBean etu = gestionEtudiant.trouverParId(reservation.getIdEtudiant());
-        LivreBean livre = gestionLivre.trouverParId(reservation.getIdLivre());
-        
-        if (etu == null || livre == null) return;
-        
-        String message = String.format(
-            "LIVRE DISPONIBLE\n\n" +
-            "Bonjour %s %s,\n\n" +
-            "Le livre que vous avez réservé \"%s\" est maintenant disponible.\n" +
-            "Vous avez 48 heures pour venir l'emprunter.",
-            etu.getPrenom(), etu.getNom(),
-            livre.getTitre()
-        );
-        
-        envoyerNotification(etu, TypeNotification.RESERVATION_DISPONIBLE, message);
-    }
-
-    public void notifierFinPenalite(PenaliteBean penalite) {
-        EtudiantBean etu = gestionEtudiant.trouverParId(penalite.getIdEtudiant());
-        if (etu == null) return;
-        
-        String message = String.format(
-            "FIN DE PÉNALITÉ\n\n" +
-            "Bonjour %s %s,\n\n" +
-            "Votre pénalité est terminée depuis le %s.\n" +
-            "Vous pouvez à nouveau emprunter des livres.",
-            etu.getPrenom(), etu.getNom(),
-            penalite.getDateFin()
-        );
-        
-        envoyerNotification(etu, TypeNotification.FIN_PENALITE, message);
-    }
-
     public void notifierBienvenue(EtudiantBean etu) {
         String message = String.format(
             "BIENVENUE À LA BIBLIOTHÈQUE\n\n" +
@@ -122,13 +125,15 @@ public class GestionNotification {
     }
 
     private void envoyerNotification(EtudiantBean etu, TypeNotification type, String message) {
+        // Simulation d'envoi (console)
         System.out.println("\n" + "=".repeat(50));
-        System.out.println("NOTIFICATION POUR: " + etu.getEmail());
+        System.out.println("📧 NOTIFICATION POUR: " + etu.getEmail());
         System.out.println("TYPE: " + type);
         System.out.println("-".repeat(50));
         System.out.println(message);
         System.out.println("=".repeat(50) + "\n");
         
+        // Sauvegarde dans l'historique
         String historique = String.format("[%s] %s - %s",
             new java.util.Date(),
             etu.getEmail(),
