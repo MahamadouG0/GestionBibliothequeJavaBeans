@@ -43,13 +43,16 @@ public class GestionEmprunt {
             return false;
         }
         
-        if (gestionPenalite.estPenalise(idEtudiant)) {
-            List<PenaliteBean> penalites = gestionPenalite.getPenalitesActives(idEtudiant);
-            String types = penalites.stream()
-                .map(p -> p.getLibelleType())
-                .collect(Collectors.joining(", "));
-            return false;
-        }
+// Dans la méthode emprunter(), remplacez le bloc à partir de la ligne 49 :
+
+if (gestionPenalite.estPenalise(idEtudiant)) {
+    List<PenaliteBean> penalites = gestionPenalite.getPenalitesActives(idEtudiant);
+    String types = penalites.stream()
+        .map(p -> p.getLibelleType())
+        .collect(Collectors.joining(", "));
+    System.out.println("Étudiant pénalisé : " + types);
+    return false;
+}
         
         long empruntsEnCours = getEmpruntsEnCoursEtudiant(idEtudiant).count();
         if (empruntsEnCours >= 3) {
