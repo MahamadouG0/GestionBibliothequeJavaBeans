@@ -63,6 +63,8 @@ public class DashboardPanel extends JPanel {
         JPanel centerPanel = new JPanel(new BorderLayout(15, 15));
         centerPanel.setOpaque(false);
         
+        centerPanel.setPreferredSize(new Dimension(800, 350)); // Taille minimale
+        
         statsGrid = createStatsGrid();
         centerPanel.add(statsGrid, BorderLayout.CENTER);
         
@@ -165,7 +167,7 @@ private JPanel createStatsGrid() {
     grid.setOpaque(false);
     statCards.clear();
 
-    // Récupérer les statistiques à jour
+    // Récupérer les statistiques
     StatistiqueBean stats = parent.getGestionStatistique().calculerStatistiques();
     
     int nbEtudiants = stats.getTotalEtudiants();
@@ -175,110 +177,123 @@ private JPanel createStatsGrid() {
     long nbPenalitesActives = stats.getTotalPenalitesActives();
     long nbLivresDisponibles = stats.getLivresDisponibles();
 
-    statCards.add(createStatCard("👥 Étudiants", nbEtudiants, COULEUR_PRINCIPALE, 
-        "Inscrits", "Voir la liste des étudiants", this::afficherListeEtudiants));
+    // Création des cartes avec les titres complets
+    StatCard card1 = createStatCard("👥 Étudiants", nbEtudiants, COULEUR_PRINCIPALE, 
+        "Inscrits", "Voir la liste des étudiants", this::afficherListeEtudiants);
     
-    statCards.add(createStatCard("📚 Livres", nbLivres, COULEUR_VIOLET, 
-        "Dans la bibliothèque", "Voir le catalogue", this::afficherListeLivres));
+    StatCard card2 = createStatCard("📚 Livres", nbLivres, COULEUR_VIOLET, 
+        "Dans la bibliothèque", "Voir le catalogue", this::afficherListeLivres);
     
-    statCards.add(createStatCard("📋 Emprunts", nbEmpruntsEnCours, COULEUR_SUCCES, 
-        "En cours", "Voir tous les emprunts", this::afficherListeEmprunts));
+    StatCard card3 = createStatCard("📋 Emprunts", nbEmpruntsEnCours, COULEUR_SUCCES, 
+        "En cours", "Voir tous les emprunts", this::afficherListeEmprunts);
 
-    statCards.add(createStatCard("⚠️ Retards", nbRetards, COULEUR_DANGER, 
-        "À traiter", "Voir les retards", this::afficherListeRetards));
+    StatCard card4 = createStatCard("⚠️ Retards", nbRetards, COULEUR_DANGER, 
+        "À traiter", "Voir les retards", this::afficherListeRetards);
 
-    statCards.add(createStatCard("⛔ Pénalités", nbPenalitesActives, COULEUR_ATTENTION, 
-        "Actives", "Voir les pénalités", this::afficherListePenalites));
+    StatCard card5 = createStatCard("⛔ Pénalités", nbPenalitesActives, COULEUR_ATTENTION, 
+        "Actives", "Voir les pénalités", this::afficherListePenalites);
 
-    statCards.add(createStatCard("✅ Disponibles", nbLivresDisponibles, COULEUR_TURQUOISE, 
-        "Livres", "Livres disponibles", this::afficherListeDisponibles));
+    StatCard card6 = createStatCard("✅ Disponibles", nbLivresDisponibles, COULEUR_TURQUOISE, 
+        "Livres", "Livres disponibles", this::afficherListeDisponibles);
 
-    for (StatCard card : statCards) {
-        grid.add(card);
-    }
+    // Ajout des cartes à la grille
+    grid.add(card1);
+    grid.add(card2);
+    grid.add(card3);
+    grid.add(card4);
+    grid.add(card5);
+    grid.add(card6);
+
+    // Stocker les cartes pour les mises à jour
+    statCards.add(card1);
+    statCards.add(card2);
+    statCards.add(card3);
+    statCards.add(card4);
+    statCards.add(card5);
+    statCards.add(card6);
 
     return grid;
 }
 
-    private StatCard createStatCard(String titre, long valeur, Color couleur, 
-                                    String sousTitre, String tooltip, Runnable action) {
-        StatCard card = new StatCard(titre, valeur, couleur, sousTitre, tooltip, action);
-        
-        card.addMouseListener(new MouseAdapter() {
-            public void mouseEntered(MouseEvent e) {
-                card.setBackground(couleur.brighter());
-                card.valeurLabel.setForeground(Color.WHITE);
-                card.titreLabel.setForeground(Color.WHITE);
-                card.sousTitreLabel.setForeground(Color.WHITE);
-            }
-            public void mouseExited(MouseEvent e) {
-                card.setBackground(Color.WHITE);
-                card.valeurLabel.setForeground(couleur);
-                card.titreLabel.setForeground(Color.GRAY);
-                card.sousTitreLabel.setForeground(Color.GRAY);
-            }
-        });
-        
-        return card;
-    }
-
-    // Classe interne pour les cartes de statistiques
-    private class StatCard extends JPanel {
-        private JLabel titreLabel;
-        private JLabel valeurLabel;
-        private JLabel sousTitreLabel;
-        private Color couleur;
-        private Runnable action;
-
-        public StatCard(String titre, long valeur, Color couleur, String sousTitre, 
-                        String tooltip, Runnable action) {
-            this.couleur = couleur;
-            this.action = action;
-            
-            setLayout(new BorderLayout());
-            setBackground(Color.WHITE);
-            setBorder(BorderFactory.createCompoundBorder(
-                new LineBorder(new Color(230, 230, 230), 1),
-                BorderFactory.createEmptyBorder(15, 15, 15, 15)
-            ));
-            setCursor(new Cursor(Cursor.HAND_CURSOR));
-            setToolTipText(tooltip);
-
-            titreLabel = new JLabel(titre);
-            titreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-            titreLabel.setForeground(Color.GRAY);
-            add(titreLabel, BorderLayout.NORTH);
-
-            valeurLabel = new JLabel(String.valueOf(valeur));
-            valeurLabel.setFont(new Font("Segoe UI", Font.BOLD, 32));
-            valeurLabel.setForeground(couleur);
-            valeurLabel.setHorizontalAlignment(SwingConstants.CENTER);
-            add(valeurLabel, BorderLayout.CENTER);
-
-            sousTitreLabel = new JLabel(sousTitre);
-            sousTitreLabel.setFont(new Font("Segoe UI", Font.ITALIC, 11));
-            sousTitreLabel.setForeground(Color.GRAY);
-            sousTitreLabel.setHorizontalAlignment(SwingConstants.CENTER);
-            add(sousTitreLabel, BorderLayout.SOUTH);
-
-            JPanel colorBar = new JPanel();
-            colorBar.setBackground(couleur);
-            colorBar.setPreferredSize(new Dimension(0, 5));
-            add(colorBar, BorderLayout.SOUTH);
-
-            if (action != null) {
-                addMouseListener(new MouseAdapter() {
-                    public void mouseClicked(MouseEvent e) {
-                        action.run();
-                    }
-                });
-            }
+   private StatCard createStatCard(String titre, long valeur, Color couleur, 
+                                String sousTitre, String tooltip, Runnable action) {
+    StatCard card = new StatCard(titre, valeur, couleur, sousTitre, tooltip, action);
+    
+    card.addMouseListener(new MouseAdapter() {
+        public void mouseEntered(MouseEvent e) {
+            card.setBackground(couleur);
+            card.titreLabel.setForeground(Color.WHITE);
+            card.valeurLabel.setForeground(Color.WHITE);
+            card.sousTitreLabel.setForeground(Color.WHITE);
         }
-
-        public void updateValue(long nouvelleValeur) {
-            valeurLabel.setText(String.valueOf(nouvelleValeur));
+        public void mouseExited(MouseEvent e) {
+            card.setBackground(Color.WHITE);
+            card.titreLabel.setForeground(Color.GRAY);
+            card.valeurLabel.setForeground(couleur);
+            card.sousTitreLabel.setForeground(Color.GRAY);
         }
-    }
+    });
+    
+    return card;
+}
+
+//    // Classe interne pour les cartes de statistiques
+//    private class StatCard extends JPanel {
+//        private JLabel titreLabel;
+//        private JLabel valeurLabel;
+//        private JLabel sousTitreLabel;
+//        private Color couleur;
+//        private Runnable action;
+//
+//        public StatCard(String titre, long valeur, Color couleur, String sousTitre, 
+//                        String tooltip, Runnable action) {
+//            this.couleur = couleur;
+//            this.action = action;
+//            
+//            setLayout(new BorderLayout());
+//            setBackground(Color.WHITE);
+//            setBorder(BorderFactory.createCompoundBorder(
+//                new LineBorder(new Color(230, 230, 230), 1),
+//                BorderFactory.createEmptyBorder(15, 15, 15, 15)
+//            ));
+//            setCursor(new Cursor(Cursor.HAND_CURSOR));
+//            setToolTipText(tooltip);
+//
+//            titreLabel = new JLabel(titre);
+//            titreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+//            titreLabel.setForeground(Color.GRAY);
+//            add(titreLabel, BorderLayout.NORTH);
+//
+//            valeurLabel = new JLabel(String.valueOf(valeur));
+//            valeurLabel.setFont(new Font("Segoe UI", Font.BOLD, 32));
+//            valeurLabel.setForeground(couleur);
+//            valeurLabel.setHorizontalAlignment(SwingConstants.CENTER);
+//            add(valeurLabel, BorderLayout.CENTER);
+//
+//            sousTitreLabel = new JLabel(sousTitre);
+//            sousTitreLabel.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+//            sousTitreLabel.setForeground(Color.GRAY);
+//            sousTitreLabel.setHorizontalAlignment(SwingConstants.CENTER);
+//            add(sousTitreLabel, BorderLayout.SOUTH);
+//
+//            JPanel colorBar = new JPanel();
+//            colorBar.setBackground(couleur);
+//            colorBar.setPreferredSize(new Dimension(0, 5));
+//            add(colorBar, BorderLayout.SOUTH);
+//
+//            if (action != null) {
+//                addMouseListener(new MouseAdapter() {
+//                    public void mouseClicked(MouseEvent e) {
+//                        action.run();
+//                    }
+//                });
+//            }
+//        }
+//
+//        public void updateValue(long nouvelleValeur) {
+//            valeurLabel.setText(String.valueOf(nouvelleValeur));
+//        }
+//    }
 
     private JPanel createAlertPanel() {
         JPanel panel = new JPanel(new BorderLayout());
@@ -1977,6 +1992,7 @@ private void mettreAJourActionsRapides() {
 /**
  * Rafraîchit toutes les données du tableau de bord
  */
+
 private void rafraichirDonnees() {
     // Récupérer les statistiques à jour
     StatistiqueBean stats = parent.getGestionStatistique().calculerStatistiques();
@@ -2167,4 +2183,87 @@ private void mettreAJourAlertes() {
         
         fadeTimer.start();
     }
+    
+    // Classe interne pour les cartes de statistiques (version améliorée)
+private class StatCard extends JPanel {
+    private JLabel titreLabel;
+    private JLabel valeurLabel;
+    private JLabel sousTitreLabel;
+    private Color couleur;
+    private Runnable action;
+
+    public StatCard(String titre, long valeur, Color couleur, String sousTitre, 
+                    String tooltip, Runnable action) {
+        this.couleur = couleur;
+        this.action = action;
+        
+        setLayout(new BorderLayout(5, 5));
+        setBackground(Color.WHITE);
+        setBorder(BorderFactory.createCompoundBorder(
+            new LineBorder(new Color(220, 220, 220), 1),
+            BorderFactory.createEmptyBorder(12, 12, 12, 12)
+        ));
+        setCursor(new Cursor(Cursor.HAND_CURSOR));
+        setToolTipText(tooltip);
+        
+        // Taille préférée pour garantir la visibilité
+        setPreferredSize(new Dimension(200, 140));
+        setMinimumSize(new Dimension(180, 120));
+        setMaximumSize(new Dimension(250, 160));
+
+        // Extraire l'icône et le texte
+        String icone = titre.length() >= 2 ? titre.substring(0, 2) : "📌";
+        String texte = titre.length() > 2 ? titre.substring(2).trim() : titre;
+
+        // Panneau pour le titre avec icône
+        JPanel titlePanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        titlePanel.setOpaque(false);
+        
+        JLabel iconLabel = new JLabel(icone);
+        iconLabel.setFont(new Font("Segoe UI", Font.PLAIN, 18));
+        iconLabel.setForeground(couleur);
+        
+        titreLabel = new JLabel(texte);
+        titreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        titreLabel.setForeground(Color.DARK_GRAY);
+        
+        titlePanel.add(iconLabel);
+        titlePanel.add(titreLabel);
+        add(titlePanel, BorderLayout.NORTH);
+
+        // Valeur centrale bien visible
+        valeurLabel = new JLabel(String.valueOf(valeur));
+        valeurLabel.setFont(new Font("Segoe UI", Font.BOLD, 36));
+        valeurLabel.setForeground(couleur);
+        valeurLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        valeurLabel.setVerticalAlignment(SwingConstants.CENTER);
+        add(valeurLabel, BorderLayout.CENTER);
+
+        // Sous-titre
+        sousTitreLabel = new JLabel(sousTitre);
+        sousTitreLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        sousTitreLabel.setForeground(Color.GRAY);
+        sousTitreLabel.setHorizontalAlignment(SwingConstants.CENTER);
+        add(sousTitreLabel, BorderLayout.SOUTH);
+
+        // Barre de couleur en bas
+        JPanel colorBar = new JPanel();
+        colorBar.setBackground(couleur);
+        colorBar.setPreferredSize(new Dimension(0, 5));
+        add(colorBar, BorderLayout.SOUTH);
+
+        if (action != null) {
+            addMouseListener(new MouseAdapter() {
+                public void mouseClicked(MouseEvent e) {
+                    action.run();
+                }
+            });
+        }
+    }
+
+    public void updateValue(long nouvelleValeur) {
+        valeurLabel.setText(String.valueOf(nouvelleValeur));
+    }
 }
+}
+
