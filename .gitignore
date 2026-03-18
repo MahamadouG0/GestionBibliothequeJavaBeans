@@ -1,39 +1,22 @@
-HELP.md
-target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
-
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
-
-### IntelliJ IDEA ###
-.idea
-*.iws
-*.iml
-*.ipr
-
-### NetBeans ###
-/nbproject/private/
-/nbbuild/
+# Fichiers compilés et artefacts de build
+/build/
 /dist/
-/nbdist/
-/.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
-
-### VS Code ###
-.vscode/
-
-#Les log
-*.log
-
-# Les fichiers de classe Java
 *.class
+*.jar
+
+# Configuration utilisateur NetBeans (ne pas partager les chemins locaux)
+/nbproject/private/
+
+# Fichiers de données locales (Persistance)
+# On évite d'envoyer la base de données locale sur GitHub
+*.ser
+*.dat
+
+# Fichiers temporaires système
+.DS_Store
+Thumbs.db
+
+# Logs et rapports générés
+*.log
+rapport.txt
+*.csv
